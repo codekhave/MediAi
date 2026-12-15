@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/useAuthStore'
-import api from '../services/api'
+import api, { API_ORIGIN, WS_HOST } from '../services/api'
 import { 
   MessageSquare, Send, User, CheckCircle2, CheckCheck, 
   ShieldCheck, Video, Phone, Paperclip, Sparkles, Stethoscope, 
@@ -346,10 +346,8 @@ export default function ChatPage() {
       socketRef.current = null
     }
 
-    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-    // The web host can't carry WebSockets, so production connects straight to the API server.
-    const wsHost = import.meta.env.VITE_WS_HOST || (isLocal ? 'localhost:8000' : 'mediai-1-dfc2.onrender.com')
-    const wsScheme = isLocal ? 'ws' : 'wss'
+    const wsHost = WS_HOST   // the API's host (services/api.js decides it once)
+    const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws'
     const token = localStorage.getItem('medi_access_token') || ''
     const wsUrl = `${wsScheme}://${wsHost}/ws/chat/${convId}/?token=${encodeURIComponent(token)}`
     
@@ -570,8 +568,7 @@ Doctor, please review this triage memo for our consultation.`
     if (typeof url === 'string') {
       url = url.replace(/^https?:\/\/(127\.0\.0\.1|localhost):8000/, '')
       if (!url.startsWith('http')) {
-        const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        const base = isLocal ? '' : 'https://mediai-1-dfc2.onrender.com'
+        const base = API_ORIGIN
         if (!url.startsWith('/')) url = '/' + url
         return base + url
       }

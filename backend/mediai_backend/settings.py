@@ -121,7 +121,9 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 MEDIA_URL = 'media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+# On the server these live outside the code folder (set by deploy/install.sh), so a new release never touches them.
+MEDIA_ROOT = os.environ.get('VIGIL_MEDIA_ROOT') or os.path.join(BASE_DIR, 'media')
+STATIC_ROOT = os.environ.get('VIGIL_STATIC_ROOT') or os.path.join(BASE_DIR, 'staticfiles')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

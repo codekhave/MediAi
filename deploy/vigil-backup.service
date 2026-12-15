@@ -1,0 +1,7 @@
+[Unit]
+Description=Vigil daily backup
+
+[Service]
+Type=oneshot
+User=vigil
+ExecStart=/usr/bin/bash __ROOT__/current/deploy/backup.sh

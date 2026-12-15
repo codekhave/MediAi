@@ -46,13 +46,27 @@ care, night for the house colour) with the house serif.
     cd frontend && npm run dev                             # http://localhost:5173
     ..\venv\Scripts\python manage.py test apps.users.test_security   (with DEBUG=1)
 
-## Before going live: owner steps
-1. Deploy the `vigil` branch. **The live site still runs the old code and is exposed until then:** the
-   otp-status takeover and the `admin123` account.
-2. Add a Postgres database and set the variables in `.env.example` on the host.
-3. Uploaded files need object storage (Render's disk is wiped on deploy): an S3-compatible bucket plus
-   django-storages.
-4. Create your staff account with `createsuperuser`. Then verify each doctor's MDCN number on the MDCN
-   register before approving them.
-5. Write the privacy notice and terms (NDPA 2023) with a lawyer. Payments stay OFF until you connect a
-   processor.
+## Where Vigil runs
+
+Vigil runs on our own server, next to the Bright Capital sites. No free hosting tier is used. Xue's server is
+used today, and the company's own VPS later. The full guide is [deploy/SERVER.md](deploy/SERVER.md).
+
+- `bash deploy/build.sh` makes the package.
+- `deploy/install.sh` installs or updates it, with:
+  - Postgres;
+  - private file storage on the server's own disk;
+  - nightly backups;
+  - automatic switch-back if a new build fails its health check;
+  - a private login over the whole site until release.
+- `venv/Scripts/python.exe deploy/test_install_rehearsal.py` runs the real installer end to end in a sandbox
+  (9 scenarios). Run it after any change to `deploy/`.
+
+The old free-tier copy (Render API + Vercel site) should be switched off once Vigil is up on our server.
+
+## Before opening to the public: owner steps
+1. Create your staff account. The installer prints the command.
+2. Verify each doctor's MDCN number on the MDCN register before approving them.
+3. Set up email (the SMTP lines in `/etc/vigil/vigil.env`) so sign-up codes reach people.
+4. Write the privacy notice and terms (NDPA 2023) with a lawyer.
+5. Keep payments OFF until a processor is connected.
+6. Remove the private login (`VIGIL_PUBLIC=1`) only on release day.

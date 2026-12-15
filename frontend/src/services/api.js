@@ -1,8 +1,12 @@
 import axios from 'axios'
 
 const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-// Production calls the API server directly (the web host's /api rewrite is not active on the live project).
-const BASE_URL = import.meta.env.VITE_API_URL || (isLocal ? '/api' : 'https://mediai-1-dfc2.onrender.com/api')
+// Where the API lives. Our own server (deploy/build.sh sets VITE_API_ORIGIN=same): the same address as the site.
+// The older hosted copy: the API server's own address. Local development: the Vite proxy.
+const originEnv = import.meta.env.VITE_API_ORIGIN
+export const API_ORIGIN = originEnv === 'same' ? '' : (originEnv || (isLocal ? '' : 'https://mediai-1-dfc2.onrender.com'))
+export const WS_HOST = API_ORIGIN ? new URL(API_ORIGIN).host : (isLocal ? 'localhost:8000' : window.location.host)
+const BASE_URL = API_ORIGIN + '/api'
 
 const api = axios.create({
   baseURL: BASE_URL,

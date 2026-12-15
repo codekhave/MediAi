@@ -60,3 +60,6 @@ Thumbs.db
 .vscode/
 .idea/
 .gemini/
+
+# Server packages (deploy/build.sh)
+dist-server/
