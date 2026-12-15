@@ -409,6 +409,21 @@ export default function AIAssessmentPage() {
                 </p>
               </div>
 
+              {/* Safety checks: hard rules that run after the assessment and can only make it safer */}
+              {result.safety_notes?.length > 0 && (
+                <div className="p-5 sm:p-6 rounded-2xl border border-amber-200 bg-amber-50 space-y-2" role="alert">
+                  <h3 className="text-sm font-bold text-amber-900">Safety checks</h3>
+                  <ul className="space-y-1.5 text-xs sm:text-sm text-amber-900">
+                    {[...new Set(result.safety_notes)].map((note) => (
+                      <li key={note} className="leading-relaxed">{note}</li>
+                    ))}
+                  </ul>
+                  {result.needs_doctor_follow_up && (
+                    <p className="text-xs sm:text-sm font-semibold text-amber-900">Please speak to a doctor today. You can book one of the doctors below.</p>
+                  )}
+                </div>
+              )}
+
               {/* Clinical Analysis & Differential Considerations */}
               <div className="bg-slate-50/70 p-5 sm:p-6 rounded-2xl border border-slate-100 space-y-4">
                 <div className="flex items-center justify-between">

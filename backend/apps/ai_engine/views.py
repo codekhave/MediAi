@@ -8,6 +8,9 @@ from .services import HealthAssessmentService
 from apps.users.models import DoctorProfile
 from apps.users.serializers import DoctorProfileSerializer
 
+from . import receipts, triage_guard
+from .brightguard.guard import digest
+
 class AIRateThrottle(UserRateThrottle):
     scope = 'ai_assessment'
 
@@ -44,6 +47,8 @@ class PerformAssessmentView(APIView):
         # Run assessment service
         service = HealthAssessmentService()
         result = service.perform_assessment(symptoms_names, symptom_notes, answers)
+        # The Guard runs after the engine and can only make the answer safer
+        result, decision = triage_guard.apply(result, symptoms_names, symptom_notes, answers)
 
         # Save assessment model instance
         assessment = AIAssessment.objects.create(
@@ -57,7 +62,20 @@ class PerformAssessmentView(APIView):
             clinical_reasoning=result.get('clinical_reasoning', []),
             what_to_do_and_not_do=result.get('what_to_do_and_not_do', {}),
             when_to_visit_clinic=result.get('when_to_visit_clinic', []),
+            safety_notes=result.get('safety_notes', []),
+            needs_doctor_follow_up=result.get('needs_doctor_follow_up', False),
+            guard_ruleset=decision.ruleset,
+            engine_severity=decision.engine_level,
         )
+        # A Receipt: which rules decided what, provable later. Only a digest of the patient's words is kept.
+        receipt = receipts.book().record(
+            'vigil', 'triage.assessment',
+            {'assessment': str(assessment.id), 'severity': decision.level, 'engine_severity': decision.engine_level,
+             'rules_fired': [f.rule for f in decision.findings], 'needs_doctor_follow_up': decision.needs_person},
+            actor=receipts.pseudonym(request.user.pk), ruleset=decision.ruleset,
+            inputs_digest=digest({'symptoms': symptoms_names, 'notes': symptom_notes, 'answers': answers}))
+        AIAssessment.objects.filter(pk=assessment.pk).update(receipt_seq=receipt['seq'])
+        assessment.receipt_seq = receipt['seq']
 
 
         # Attach existing/created symptom instances

@@ -117,6 +117,12 @@ EOF
 else
   echo "Keeping the existing $ENVF."
 fi
+# Receipts (the tamper-evident record of every triage decision) get their own key, kept apart from SECRET_KEY so
+# that rotating SECRET_KEY never breaks the old receipts. Added to older settings files too. Never change it.
+if ! grep -q '^VIGIL_RECEIPT_KEY=' "$ENVF"; then
+  printf '\n# Seals the Receipts. Never change or lose it: old receipts can only be checked with this key.\nVIGIL_RECEIPT_KEY=%s\nVIGIL_RECEIPTS_PATH=%s\n' \
+    "$(openssl rand -hex 32)" "$DATA/receipts.sqlite3" >> "$ENVF"
+fi
 [ "$REHEARSAL" = 1 ] || { chown root:vigil "$ENVF"; chmod 640 "$ENVF"; }
 set -a; . "$ENVF"; set +a
 

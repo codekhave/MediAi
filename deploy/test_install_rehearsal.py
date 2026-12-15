@@ -8,6 +8,7 @@ Django migrate/seed/collectstatic/check against a sandbox database, release swit
 fallback, rollback, and the nginx site file.
 """
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -125,6 +126,8 @@ class InstallRehearsal(unittest.TestCase):
         self.assertRegex(env, r"SECRET_KEY=\S{40,}")
         self.assertIn("ALLOWED_HOSTS=vigil.example.org", env)
         self.assertIn("DATABASE_URL=postgres://vigil:", env)
+        self.assertRegex(env, r"VIGIL_RECEIPT_KEY=[0-9a-f]{64}\n")      # Receipts have their own key
+        self.assertEqual(env.count("VIGIL_RECEIPTS_PATH="), 1)
         site = (self.nginx / "sites-available/vigil").read_text()
         self.assertIn("server_name vigil.example.org;", site)
         self.assertIn("auth_basic", site)                       # private until the owner opens it
@@ -148,6 +151,19 @@ class InstallRehearsal(unittest.TestCase):
         self.assertEqual(Path(os.readlink(self.root / "previous")).name, first)
         self.assertEqual((self.etc / "vigil.env").read_text(), secret)   # same secret key and DB password
         self.assertNotIn("Private preview login", r.stdout)               # password not reprinted
+
+    def test_older_settings_file_gets_a_receipt_key_once(self):
+        self.assertEqual(self.install().returncode, 0)
+        envf = self.etc / "vigil.env"
+        old = "\n".join(l for l in envf.read_text().split("\n") if not l.startswith("VIGIL_RECEIPT"))
+        envf.write_text(old)                                            # as installed before Receipts existed
+        self.assertEqual(self.install(self.copy_as_build("20991231-newer")).returncode, 0)
+        env = envf.read_text()
+        self.assertTrue(env.startswith(old))                            # nothing already there was changed
+        key = re.search(r"VIGIL_RECEIPT_KEY=([0-9a-f]{64})", env).group(1)
+        self.assertEqual(self.install(self.copy_as_build("20991231-newest")).returncode, 0)
+        self.assertEqual(envf.read_text().count("VIGIL_RECEIPT_KEY="), 1)
+        self.assertIn(key, envf.read_text())                            # never replaced
 
     def test_broken_build_switches_back_by_itself(self):
         self.assertEqual(self.install().returncode, 0)

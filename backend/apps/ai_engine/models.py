@@ -40,6 +40,12 @@ class AIAssessment(models.Model):
     clinical_reasoning = models.JSONField(default=list, blank=True)
     what_to_do_and_not_do = models.JSONField(default=dict, blank=True)
     when_to_visit_clinic = models.JSONField(default=list, blank=True)
+    # The Guard (hard safety rules outside the engine): what it changed, and which rule set was in force
+    safety_notes = models.JSONField(default=list, blank=True)
+    needs_doctor_follow_up = models.BooleanField(default=False)
+    guard_ruleset = models.CharField(max_length=80, blank=True)
+    engine_severity = models.CharField(max_length=20, blank=True)
+    receipt_seq = models.PositiveIntegerField(null=True, blank=True)
     disclaimer = models.TextField(
 
         default="DISCLAIMER: This AI-generated assessment is for informational and preliminary triage purposes only. "

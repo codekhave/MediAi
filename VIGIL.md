@@ -63,6 +63,32 @@ used today, and the company's own VPS later. The full guide is [deploy/SERVER.md
 
 The old free-tier copy (Render API + Vercel site) should be switched off once Vigil is up on our server.
 
+## The triage Guard and Receipts
+
+Every symptom check passes through the **Guard** after the triage engine. The Guard is hard rules in
+`backend/apps/ai_engine/triage_guard.py`, and it can only make the answer safer.
+- **Emergency signs.** One clear warning sign makes it an emergency, with "call 112": chest pain, breathing
+  trouble, stroke signs, fainting or seizures, heavy bleeding, severe allergy, self-harm thoughts,
+  poisoning, severe burns, warning signs in pregnancy, fever with a danger sign, and any fever under 3 months.
+- **Fever.** Any fever is at least urgent, with a malaria test.
+- **Medicine.** Doses are never printed. Medicine suggestions are removed for children and in pregnancy.
+- **The patient sees why.** A "Safety checks" box on the result says what was raised.
+
+**Every rule is a DRAFT.** A licensed doctor must review the rules and sign them off (`status='reviewed'`,
+`reviewed_by=<name, MDCN no.>`) before Vigil opens to the public.
+
+Each assessment stores:
+- the engine's level;
+- the rule set's label (`vigil-triage@<version>#<hash>`);
+- the number of its **Receipt**.
+
+Receipts are kept in `VIGIL_RECEIPTS_PATH`, sealed with `VIGIL_RECEIPT_KEY`, and included in the nightly
+backup. A receipt holds which rules fired and a pseudonym, never the patient's words or name. The shared
+library is `apps/ai_engine/brightguard`, copied from bright-guard.
+
+Not built yet: a doctor queue for assessments flagged `needs_doctor_follow_up`. Until it exists, the patient
+is told to book a doctor and is not promised a call.
+
 ## Continue with Bright ID
 
 The sign-in and sign-up pages have a "Continue with Bright ID" button for the one Bright Capital account.
