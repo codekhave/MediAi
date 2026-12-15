@@ -28,6 +28,11 @@ if find "$STAGE" \( -name '.env' -o -name '*.sqlite3' -o -name '*.pem' -o -name 
   echo "Refusing: a secret or database file is in the package."; exit 1
 fi
 
+# Linux can't run scripts with Windows line endings
+if grep -rlI $'\r' "$STAGE/deploy" | grep -q .; then
+  echo "Refusing: Windows line endings in deploy/ (see .gitattributes)."; exit 1
+fi
+
 printf '{"product": "vigil", "build": "%s", "commit": "%s", "built_utc": "%s"}\n' \
   "$BUILD" "$(git rev-parse HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$STAGE/BUILD_INFO.json"
 mkdir -p "$OUT"
