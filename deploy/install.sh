@@ -106,6 +106,12 @@ EMAIL_HOST_PASSWORD=
 DEFAULT_FROM_EMAIL="Vigil by Bright Capital <no-reply@$DOMAIN>"
 # Optional: AI follow-up questions in triage
 GEMINI_API_KEY=
+# Continue with Bright ID (one Bright Capital account). Off until the secret is set. Register Vigil on the
+# Bright ID server with:  brightid.admin add-product vigil Vigil https://$DOMAIN/api/auth/brightid/callback/
+BRIGHTID_ISSUER=
+BRIGHTID_CLIENT_ID=vigil
+BRIGHTID_CLIENT_SECRET=
+BRIGHTID_REDIRECT_URI=https://$DOMAIN/api/auth/brightid/callback/
 EOF
   echo "Created $ENVF with a new secret key and database password."
 else

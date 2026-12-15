@@ -213,3 +213,24 @@ class EmailVerificationOTP(models.Model):
     def __str__(self):
         return f"{self.user.email} - {self.otp_code} ({self.purpose})"
 
+
+
+class BrightIDLink(models.Model):
+    """A Vigil account signed in through Bright ID (one Bright Capital account across products).
+    `sub` is the person's permanent Bright ID; it never changes, even when their email does."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='brightid')
+    sub = models.CharField(max_length=64, unique=True)
+    linked_at = models.DateTimeField(auto_now_add=True)
+    last_sign_in = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'brightid_links'
+
+
+class BrightIDTicket(models.Model):
+    """One-time hand-over tickets from the sign-in callback to the web app (each works once)."""
+    jti = models.CharField(max_length=64, unique=True)
+    used_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'brightid_tickets'

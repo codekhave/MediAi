@@ -213,3 +213,14 @@ EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Vigil by Bright Capital <no-reply@localhost>')
 
+
+
+# Continue with Bright ID. Off until all four are set; the sign-in button only shows when it is on.
+BRIGHTID = {
+    'issuer': os.environ.get('BRIGHTID_ISSUER', ''),
+    'client_id': os.environ.get('BRIGHTID_CLIENT_ID', 'vigil'),
+    'client_secret': os.environ.get('BRIGHTID_CLIENT_SECRET', ''),
+    'redirect_uri': os.environ.get('BRIGHTID_REDIRECT_URI', ''),   # https://<vigil>/api/auth/brightid/callback/
+}
+# Where the web app is, when it isn't on the same address as the API (empty on our own server)
+VIGIL_WEB_ORIGIN = os.environ.get('VIGIL_WEB_ORIGIN', '')

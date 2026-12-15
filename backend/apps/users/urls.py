@@ -1,4 +1,5 @@
 from django.urls import path
+from . import brightid
 from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
     RegisterView, LoginView, CurrentUserView, SpecializationListView,
@@ -14,6 +15,11 @@ urlpatterns = [
     path('forgot-password/', ForgotPasswordView.as_view(), name='forgot_password'),
     path('reset-password-otp/', ResetPasswordOTPView.as_view(), name='reset_password_otp'),
     path('login/', LoginView.as_view(), name='login'),
+    # Continue with Bright ID (one Bright Capital account)
+    path('brightid/status/', brightid.status_view, name='brightid_status'),
+    path('brightid/start/', brightid.start, name='brightid_start'),
+    path('brightid/callback/', brightid.callback, name='brightid_callback'),
+    path('brightid/exchange/', brightid.ExchangeView.as_view(), name='brightid_exchange'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('me/', CurrentUserView.as_view(), name='current_user'),
     path('specializations/', SpecializationListView.as_view(), name='specializations'),

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/useAuthStore'
 import api from '../services/api'
+import BrightIDButton from '../components/BrightIDButton'
 import { 
   Activity, Mail, Lock, User, Phone, Stethoscope, ArrowRight, 
   ShieldCheck, CheckCircle2, Clock, RotateCcw, Eye, EyeOff, 
@@ -504,6 +505,7 @@ export default function RegisterPage() {
               </div>
             </form>
           )}
+          {step === 1 && <BrightIDButton label="Sign up with Bright ID (patients)" />}
 
           {/* ========================================================================= */}
           {/* STEP 2: 6-DIGIT EMAIL OTP VERIFICATION */}

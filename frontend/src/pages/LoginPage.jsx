@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/useAuthStore'
 import api from '../services/api'
+import BrightIDButton from '../components/BrightIDButton'
 import { 
   Activity, Lock, Mail, UserCheck, Shield, Stethoscope, ArrowRight, 
   KeyRound, X, CheckCircle2, Clock, RotateCcw, Sparkles, ShieldCheck,
@@ -263,6 +264,8 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+
+          <BrightIDButton />
 
           {/* Bottom Security Disclaimers */}
           <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-3 text-[11px] font-semibold text-slate-400">

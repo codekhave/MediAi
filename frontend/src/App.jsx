@@ -17,6 +17,7 @@ import EmergencyPage from './pages/EmergencyPage'
 import DoctorDashboard from './pages/DoctorDashboard'
 import AdminDashboard from './pages/AdminDashboard'
 import CommunityFeedPage from './pages/CommunityFeedPage'
+import BrightIDReturnPage from './pages/BrightIDReturnPage'
 
 function AppContent() {
   const location = useLocation()
@@ -31,6 +32,7 @@ function AppContent() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/auth/brightid" element={<BrightIDReturnPage />} />
           <Route path="/doctors" element={<DoctorDiscoveryPage />} />
           <Route path="/community" element={<CommunityFeedPage />} />
           <Route path="/wellness" element={<CommunityFeedPage />} />

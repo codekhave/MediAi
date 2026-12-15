@@ -63,6 +63,14 @@ used today, and the company's own VPS later. The full guide is [deploy/SERVER.md
 
 The old free-tier copy (Render API + Vercel site) should be switched off once Vigil is up on our server.
 
+## Continue with Bright ID
+
+The sign-in and sign-up pages have a "Continue with Bright ID" button for the one Bright Capital account.
+It is hidden until the server is configured; see deploy/SERVER.md.
+- Code: `backend/apps/users/brightid.py`, plus the copied client `brightid_client.py`.
+- Tests: `apps.users.test_brightid`, 12 tests. With `BRIGHTID_SRC` set, they include a full sign-in against a
+  real Bright ID server.
+
 ## Before opening to the public: owner steps
 1. Create your staff account. The installer prints the command.
 2. Verify each doctor's MDCN number on the MDCN register before approving them.

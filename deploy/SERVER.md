@@ -34,6 +34,26 @@ involved. The same steps work on Xue's server today and on the company's own VPS
 7. Fill the `EMAIL_*` lines in `/etc/vigil/vigil.env` (any SMTP provider), then `sudo systemctl restart vigil-api`.
    Until then, sign-up codes can't be delivered.
 
+## Continue with Bright ID
+
+Vigil can sign people in with their Bright Capital account. Bright ID is installed separately; its guide is
+the Bright ID README. To switch the button on:
+
+1. On the Bright ID server, register Vigil. The command prints the secret once:
+
+   ```
+   python3 -m brightid.admin add-product vigil Vigil https://vigil.<domain>/api/auth/brightid/callback/
+   ```
+
+2. In `/etc/vigil/vigil.env`, set `BRIGHTID_ISSUER=https://id.<domain>` and `BRIGHTID_CLIENT_SECRET=<the secret>`,
+   then run `sudo systemctl restart vigil-api`.
+
+The rules for matching people to Vigil accounts:
+- A verified email that matches an existing Vigil account links to that account.
+- If Vigil never confirmed that account's email, its password is wiped. Nobody proved they owned it.
+- Staff and deactivated accounts are never linked.
+- New people become patients. Doctors still register through Vigil with their MDCN number.
+
 ## Updating
 
 Build a new package and run the same install command with it. The installer:
