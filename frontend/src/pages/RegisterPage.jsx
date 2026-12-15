@@ -126,7 +126,9 @@ export default function RegisterPage() {
     } catch (err) {
       const errData = err.response?.data
       let message = 'Registration failed. Please review your details.'
-      if (typeof errData === 'object') {
+      if (!err.response || typeof errData !== 'object' || errData === null) {
+        message = "Couldn't reach Vigil's server. It may be waking up: wait a minute and try again."
+      } else {
         const firstKey = Object.keys(errData)[0]
         if (firstKey) {
           const val = errData[firstKey]
