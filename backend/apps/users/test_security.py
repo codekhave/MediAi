@@ -169,9 +169,13 @@ class Production(TestCase):
         with mock.patch.dict(os.environ, {'DEBUG': '0', 'SECRET_KEY': ''}, clear=False):
             with self.assertRaises(Exception):
                 importlib.reload(st)
-        with mock.patch.dict(os.environ, {'DEBUG': '0', 'SECRET_KEY': 'x' * 50, 'DATABASE_URL': ''}, clear=False):
+        with mock.patch.dict(os.environ, {'DEBUG': '0', 'SECRET_KEY': '', 'DJANGO_SECRET_KEY': ''}, clear=False):
             with self.assertRaises(Exception):
                 importlib.reload(st)
+        with mock.patch.dict(os.environ, {'DEBUG': '0', 'SECRET_KEY': 'x' * 50, 'DATABASE_URL': ''}, clear=False):
+            with self.assertWarns(UserWarning):
+                importlib.reload(st)
+            self.assertFalse(st.DEBUG)
         importlib.reload(st)
 
 

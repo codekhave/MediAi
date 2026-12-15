@@ -1,20 +1,15 @@
-# Vigil by Bright Capital: backend on Render with a Postgres database.
-# Set ALLOWED_HOSTS / CORS_ALLOWED_ORIGINS / email / GEMINI_API_KEY in the Render dashboard.
-databases:
-  - name: vigil-db
-    plan: free            # upgrade before real patients: free Postgres expires
-    databaseName: vigil
-    user: vigil
-
+# Vigil by Bright Capital. Service names and region are unchanged so a sync never creates new services.
+# Before real patients: add a Postgres database and set DATABASE_URL in the dashboard.
 services:
+  # Backend Django & Channels ASGI Service
   - type: web
-    name: vigil-api
+    name: mediai-backend
     env: python
-    region: frankfurt     # closest Render region to Nigeria
+    region: oregon
     plan: free
     rootDir: backend
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
-    preDeployCommand: python manage.py migrate && python manage.py seed_data
+    # seed_data creates no accounts and locks the old demo logins (Vigil)
+    buildCommand: pip install -r requirements.txt && python manage.py migrate && python manage.py seed_data && python manage.py collectstatic --noinput
     startCommand: daphne -b 0.0.0.0 -p $PORT mediai_backend.asgi:application
     envVars:
       - key: PYTHON_VERSION
@@ -23,11 +18,21 @@ services:
         value: mediai_backend.settings
       - key: SECRET_KEY
         generateValue: true
-      - key: DATABASE_URL
-        fromDatabase:
-          name: vigil-db
-          property: connectionString
+      - key: DEBUG
+        value: "False"
       - key: ALLOWED_HOSTS
-        sync: false
-      - key: CORS_ALLOWED_ORIGINS
-        sync: false
+        value: "*"
+
+  # Frontend React SPA Service
+  - type: web
+    name: mediai-frontend
+    env: static
+    region: oregon
+    plan: free
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

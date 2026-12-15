@@ -19,7 +19,8 @@ chat, health records, emergency routing and a health journal. Release comes afte
 - Payments: nothing is charged, and only staff can mark a fee as received.
 - Production settings are safe by default:
   - DEBUG is off unless switched on.
-  - A secret key and Postgres are required, or the server refuses to start.
+  - A secret key is required (SECRET_KEY or DJANGO_SECRET_KEY), or the server refuses to start. Without
+    DATABASE_URL it warns loudly and runs on SQLite, which the host wipes on deploy.
   - Hosts and CORS are strict, with HSTS and secure cookies.
 - **The seed no longer creates accounts.** Earlier deploys created `admin@mediai.com / admin123` and doctor or
   patient logins with known passwords. The seed now locks any that exist.

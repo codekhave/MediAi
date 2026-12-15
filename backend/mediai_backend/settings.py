@@ -21,7 +21,9 @@ def _env_list(name, default=''):
 # Vigil by Bright Capital. Safe by default: production unless DEBUG is switched on explicitly.
 DEBUG = _env_bool('DEBUG', False)
 
-SECRET_KEY = os.environ.get('SECRET_KEY', '')
+# Either name works (older deploys used DJANGO_SECRET_KEY). The old built-in default was public on GitHub, so it
+# is never used: without a key, production refuses to start rather than run with a key anyone can read.
+SECRET_KEY = os.environ.get('SECRET_KEY') or os.environ.get('DJANGO_SECRET_KEY') or ''
 if not SECRET_KEY:
     if not DEBUG:
         from django.core.exceptions import ImproperlyConfigured
@@ -29,6 +31,8 @@ if not SECRET_KEY:
     SECRET_KEY = 'dev-only-not-secret-vigil'
 
 ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '')
+if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):          # Render sets this to the service's own hostname
+    ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
 
 INSTALLED_APPS = [
     'daphne',
@@ -154,7 +158,7 @@ CORS_ALLOW_CREDENTIALS = True
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-    SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', True)
+    SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', False)   # the host already forces https at its edge
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365
@@ -163,9 +167,10 @@ if not DEBUG:
     X_FRAME_OPTIONS = 'DENY'
     SECURE_REFERRER_POLICY = 'same-origin'
     if not os.environ.get('DATABASE_URL'):
-        from django.core.exceptions import ImproperlyConfigured
-        raise ImproperlyConfigured('DATABASE_URL (Postgres) must be set in production: SQLite on a cloud host is wiped '
-                                   'on every deploy, and this is health data.')
+        # Loud, but not fatal: refusing to start would take the live site down. Set DATABASE_URL (Postgres)
+        # before any real patient uses Vigil: SQLite on a cloud host is wiped on every deploy.
+        import warnings
+        warnings.warn('DATABASE_URL is not set: running on SQLite, which a cloud host wipes on every deploy.')
 
 # Patient files are private: served only through checked API views, never as public static files.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 25 * 1024 * 1024
