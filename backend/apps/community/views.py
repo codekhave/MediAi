@@ -260,7 +260,7 @@ class AuthorProfileView(APIView):
             specialty_name = doctor.specialization.name if doctor.specialization else "Medical Specialist"
             name = f"Dr. {user.full_name}"
             title = f"Board-Certified {specialty_name}"
-            hospital = doctor.hospital_affiliation or "MediAI Clinical Medical Network"
+            hospital = doctor.hospital_affiliation or "Independent practice"
             bio = doctor.bio or (creator_profile.bio if creator_profile else "Specialist in clinical care and preventive medicine.")
             avatar = user.avatar
             rating = str(doctor.rating)
@@ -278,7 +278,7 @@ class AuthorProfileView(APIView):
             doctor_id = str(doc_prof.id) if doc_prof else None
             name = user.full_name
             title = creator_profile.professional_title or "Verified Health Specialist"
-            hospital = "MediAI Health & Wellness Network"
+            hospital = "Independent practice"
             bio = creator_profile.bio or "Dedicated to evidence-based healthy living, exercise physiology, and mental health."
             avatar = user.avatar
             rating = "4.95"

@@ -173,3 +173,20 @@ class Production(TestCase):
             with self.assertRaises(Exception):
                 importlib.reload(st)
         importlib.reload(st)
+
+
+class Seed(TestCase):
+    def test_seed_makes_no_accounts_and_locks_old_demo_ones(self):
+        from django.core.management import call_command
+        from apps.community.models import HealthArticle
+        old = User.objects.create_superuser(email='admin@mediai.com', password='admin123', first_name='S',
+                                            last_name='A')
+        call_command('seed_data', stdout=open('NUL' if __import__('os').name == 'nt' else '/dev/null', 'w'))
+        old.refresh_from_db()
+        self.assertFalse(old.is_active or old.is_superuser or old.has_usable_password())
+        self.assertFalse(APIClient().post('/api/auth/login/', {'email': 'admin@mediai.com', 'password': 'admin123'},
+                                          format='json').status_code == 200)
+        self.assertEqual(User.objects.filter(is_active=True).count(), 0)
+        self.assertTrue(HealthArticle.objects.exists())
+        self.assertFalse(HealthArticle.objects.exclude(views_count=0).exists())
+        self.assertEqual(set(HealthArticle.objects.values_list('author_name_display', flat=True)), {'Vigil Editorial'})

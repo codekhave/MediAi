@@ -1,3 +1,4 @@
+import { naira } from '../utils/money'
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
@@ -90,7 +91,7 @@ export default function AIAssessmentPage() {
         badgeClass: 'bg-rose-50 text-rose-700 border border-rose-200 ring-1 ring-rose-500/20',
         dotClass: 'bg-rose-500 animate-ping',
         solidDot: 'bg-rose-500',
-        label: 'Emergency Care (911 / ER)',
+        label: 'Emergency Care (call 112 / go to A&E)',
         isEmergency: true
       }
     }
@@ -382,11 +383,11 @@ export default function AIAssessmentPage() {
                     </div>
                   </div>
                   <a 
-                    href="tel:911"
+                    href="tel:112"
                     className="w-full sm:w-auto px-4 py-2.5 bg-rose-600 text-white rounded-xl text-xs font-bold hover:bg-rose-700 flex items-center justify-center gap-2 shadow-sm shrink-0"
                   >
                     <PhoneCall className="w-3.5 h-3.5" />
-                    <span>Call 911 / ER Now</span>
+                    <span>Call 112 Now</span>
                   </a>
                 </div>
               )}
@@ -553,7 +554,7 @@ export default function AIAssessmentPage() {
                           <div className="min-w-0">
                             <div className="text-xs font-bold text-slate-900 truncate">Dr. {doc.user?.first_name} {doc.user?.last_name}</div>
                             <div className="text-[11px] text-slate-500 truncate">{doc.specialization_detail?.name || 'Physician'}</div>
-                            <div className="text-[11px] font-bold text-purple-700 mt-0.5">${doc.consultation_fee} Consultation</div>
+                            <div className="text-[11px] font-bold text-purple-700 mt-0.5">{naira(doc.consultation_fee)} consultation</div>
                           </div>
                         </div>
                         <button
@@ -593,7 +594,7 @@ export default function AIAssessmentPage() {
           <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
             <div className="flex items-center gap-1.5 font-medium">
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              <span>HIPAA Compliant</span>
+              <span>NDPA 2023 Privacy</span>
             </div>
             <div className="flex items-center gap-1.5 font-medium">
               <Lock className="w-4 h-4 text-purple-500" />
@@ -601,7 +602,7 @@ export default function AIAssessmentPage() {
             </div>
             <div className="flex items-center gap-1.5 font-medium">
               <Stethoscope className="w-4 h-4 text-indigo-500" />
-              <span>Board-Certified Protocols</span>
+              <span>Red-flag rules checked first</span>
             </div>
           </div>
 

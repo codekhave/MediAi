@@ -25,6 +25,18 @@ def serve(request, token: str):
     if data.get('k') == 'document':
         from apps.documents.models import MedicalDocument
         obj = MedicalDocument.objects.filter(id=data['id']).first()
+    elif data.get('k') == 'credential':
+        from django.core.files.storage import default_storage
+        from apps.users.models import DoctorDocument
+        doc = DoctorDocument.objects.filter(id=data['id']).first()
+        if doc is None or not doc.file_url.startswith('private:'):
+            raise Http404('File not found.')
+        path = doc.file_url[len('private:'):]
+        name = path.rsplit('/', 1)[-1]
+        kind = mimetypes.guess_type(name)[0] or 'application/octet-stream'
+        resp = FileResponse(default_storage.open(path, 'rb'), content_type=kind, filename=name)
+        resp['Cache-Control'] = 'private, no-store'
+        return resp
     elif data.get('k') == 'message':
         from apps.chat.models import Message
         obj = Message.objects.filter(id=data['id']).first()

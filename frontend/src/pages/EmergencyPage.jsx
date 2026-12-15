@@ -62,7 +62,7 @@ export default function EmergencyPage() {
           {/* Top Accent Glow Bar */}
           <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-rose-600 via-amber-500 to-purple-600" />
 
-          {/* Immediate 911 Call Banner */}
+          {/* Immediate 112 Call Banner */}
           <div className="mb-6 bg-rose-50/80 border border-rose-200 p-4 rounded-2xl flex items-center justify-between gap-3 text-rose-950">
             <div className="flex items-center gap-2.5">
               <PhoneCall className="w-4 h-4 text-rose-600 shrink-0" />
@@ -71,10 +71,10 @@ export default function EmergencyPage() {
               </div>
             </div>
             <a 
-              href="tel:911" 
+              href="tel:112" 
               className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm shrink-0 transition-colors"
             >
-              Call 911
+              Call 112
             </a>
           </div>
 
@@ -219,7 +219,7 @@ export default function EmergencyPage() {
           <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
             <div className="flex items-center gap-1.5 font-medium">
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              <span>HIPAA Compliant</span>
+              <span>NDPA 2023 Privacy</span>
             </div>
             <div className="flex items-center gap-1.5 font-medium">
               <Lock className="w-4 h-4 text-purple-500" />

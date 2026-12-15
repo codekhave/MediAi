@@ -83,7 +83,7 @@ class HealthAssessmentService:
     def perform_assessment(self, symptoms_list: list, symptom_notes: str, answers: dict) -> dict:
         """
         Evaluate symptoms & answers using a 4-tier triage enum:
-        - EMERGENCY: Immediate 911 / Emergency Room
+        - EMERGENCY: Immediate Emergency: call 112 / A&E
         - URGENT: Clinic / Urgent Care within 12–24h
         - ROUTINE: Scheduled Doctor Consultation / Monitoring
         - SELF_CARE: At-Home Rest & Symptom Monitoring
@@ -167,7 +167,7 @@ class HealthAssessmentService:
             # Back pain CANNOT trigger cardiopulmonary or vascular alerts without explicit co-factors
             if cardiopulmonary_red_flags or vascular_red_flags or cauda_equina_red_flags or gi_hemorrhage_red_flags:
                 severity = 'EMERGENCY'
-                severity_tier = 'Immediate Emergency Care (911 / ER)'
+                severity_tier = 'Immediate Emergency Care (call 112 / A&E)'
                 summary = (
                     "High-priority emergency alert: Back pain accompanied by confirmed red-flag indicators "
                     "(such as severe cardiopulmonary distress, neurological deficits, or acute vascular signs) "
@@ -193,7 +193,7 @@ class HealthAssessmentService:
                     "safe_supportive_actions": [
                         "Sit or lie down in the most comfortable, stable position immediately.",
                         "Loosen restrictive garments around your waist, chest, and neck.",
-                        "Activate emergency services (dial 911 or visit the nearest ER immediately)."
+                        "Call emergency services on 112, or go to the nearest hospital emergency department (A&E) now."
                     ]
                 }
                 when_to_visit_clinic = ["Immediate emergency department evaluation required right now."]
@@ -204,7 +204,7 @@ class HealthAssessmentService:
                         "type": "Emergency Medical Services",
                         "indication": "Red-flag acute presentation requiring immediate clinical imaging and stabilization",
                         "usage_guidance": "Do not take oral pain relievers before clinical examination unless directed by emergency dispatchers.",
-                        "precautions": "Call 911 or visit the nearest emergency room immediately.",
+                        "precautions": "Call 112 or go to the nearest hospital emergency department immediately.",
                         "rxcui": None
                     }
                 ]
@@ -322,7 +322,7 @@ class HealthAssessmentService:
         # Scenario B: Non-Back Symptoms Evaluation
         elif general_critical or (has_chest_pressure and has_sob):
             severity = 'EMERGENCY'
-            severity_tier = 'Immediate Emergency Care (911 / ER)'
+            severity_tier = 'Immediate Emergency Care (call 112 / A&E)'
             summary = "Acute high-risk cardiopulmonary or neurological symptoms detected. Immediate emergency medical evaluation is required."
             conditions = ["Acute Coronary / Cardiopulmonary Syndrome", "Acute Neurological Event"]
             clinical_reasoning = [
@@ -338,7 +338,7 @@ class HealthAssessmentService:
                 ],
                 "safe_supportive_actions": [
                     "Sit down immediately in an upright or semi-reclined posture.",
-                    "Loosen restrictive clothing and call 911 or your local emergency line immediately."
+                    "Loosen restrictive clothing and call 112 immediately."
                 ]
             }
             when_to_visit_clinic = ["Immediate emergency department evaluation required right now."]
@@ -349,7 +349,7 @@ class HealthAssessmentService:
                     "type": "Immediate Hospital Care",
                     "indication": "Acute symptoms requiring prompt professional intervention",
                     "usage_guidance": "Do not self-treat; follow instructions of emergency responders.",
-                    "precautions": "Dial 911 immediately.",
+                    "precautions": "Call 112 immediately.",
                     "rxcui": None
                 }
             ]

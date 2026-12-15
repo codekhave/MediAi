@@ -18,7 +18,7 @@ class Symptom(models.Model):
 
 class AIAssessment(models.Model):
     SEVERITY_CHOICES = (
-        ('EMERGENCY', 'Immediate 911 / Emergency Room'),
+        ('EMERGENCY', 'Immediate Emergency: call 112 / A&E'),
         ('URGENT', 'Clinic / Urgent Care within 12–24h'),
         ('ROUTINE', 'Doctor Visit / Monitoring'),
         ('SELF_CARE', 'Self-Care & Home Monitoring'),

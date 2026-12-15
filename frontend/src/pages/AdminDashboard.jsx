@@ -1,3 +1,4 @@
+import { naira } from '../utils/money'
 import React, { useState, useEffect } from 'react'
 import api from '../services/api'
 import { 
@@ -158,9 +159,9 @@ export default function AdminDashboard() {
                       <span>•</span>
                       <span>Experience: {doc.years_of_experience} yrs</span>
                       <span>•</span>
-                      <span>Hospital: {doc.hospital_affiliation || 'MediAI Hospital Network'}</span>
+                      <span>Hospital: {doc.hospital_affiliation || 'Independent practice'}</span>
                       <span>•</span>
-                      <span>Consultation Fee: ${doc.consultation_fee}</span>
+                      <span>Consultation Fee: {naira(doc.consultation_fee)}</span>
                     </div>
                   </div>
 

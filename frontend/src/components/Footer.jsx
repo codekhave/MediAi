@@ -13,22 +13,22 @@ export default function Footer() {
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white flex items-center justify-center shadow-md shadow-indigo-900/30">
               <Activity className="w-5 h-5" />
             </div>
-            <span className="text-xl font-bold tracking-tight text-white">
-              Medi<span className="text-indigo-400">AI</span>
+            <span className="brand-serif text-2xl font-bold tracking-tight text-white">
+              Vigil
               <span className="ml-2 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-md bg-indigo-950 text-indigo-300 border border-indigo-800/60">
-                Telehealth
+                by Bright Capital
               </span>
             </span>
           </div>
 
           <p className="text-slate-400 text-xs sm:text-sm leading-relaxed max-w-sm">
-            Enterprise-grade clinical intelligence and accredited telehealth platform connecting patients with board-certified physicians, AI-driven symptom triage, and end-to-end encrypted consultations.
+            Symptom triage, MDCN-verified doctors and video consultations for Nigeria. Built by Bright Capital, with patient privacy first.
           </p>
 
           <div className="space-y-2 pt-1 max-w-sm">
             <div className="flex items-center gap-2 text-xs text-indigo-300 bg-indigo-950/40 border border-indigo-800/40 px-3 py-2 rounded-xl">
               <ShieldCheck className="w-4 h-4 text-indigo-400 shrink-0" />
-              <span className="font-medium">256-Bit HIPAA Compliant & SOC-2 Architecture</span>
+              <span className="font-medium">Encrypted in transit · NDPA 2023 privacy</span>
             </div>
 
             <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-900/60 border border-slate-800 px-3 py-1.5 rounded-xl">
@@ -87,7 +87,7 @@ export default function Footer() {
           <ul className="space-y-2.5 text-xs text-slate-400">
             <li className="flex items-center gap-1.5 text-slate-300">
               <span className="w-1 h-1 rounded-full bg-indigo-400" />
-              <span>Board-Certified Physicians</span>
+              <span>MDCN-Verified Doctors</span>
             </li>
             <li className="flex items-center gap-1.5 text-slate-300">
               <span className="w-1 h-1 rounded-full bg-indigo-400" />
@@ -117,7 +117,7 @@ export default function Footer() {
           <ul className="space-y-2.5 text-xs text-slate-400">
             <li>
               <span className="text-slate-300 hover:text-white cursor-pointer transition-colors">
-                HIPAA Notice of Privacy
+                Privacy Notice (NDPA 2023)
               </span>
             </li>
             <li>
@@ -149,25 +149,18 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto mb-8 p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] text-slate-400 flex items-start gap-2.5">
         <ShieldCheck className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
         <p className="leading-relaxed">
-          <strong className="text-slate-300">Clinical Disclaimer:</strong> MediAI provides preliminary clinical symptom triage, teleconsultation dispatch, and educational health insights. AI outputs are supportive tools and do not substitute professional medical diagnosis. If you are experiencing life-threatening symptoms, immediately contact local emergency services.
+          <strong className="text-slate-300">Clinical Disclaimer:</strong> Vigil provides preliminary clinical symptom triage, teleconsultation dispatch, and educational health insights. AI outputs are supportive tools and do not substitute professional medical diagnosis. If you are experiencing life-threatening symptoms, call 112 now or go to the nearest hospital emergency department.
         </p>
       </div>
 
       {/* Bottom Bar: Copyright & Real-Time Operational Health */}
       <div className="max-w-7xl mx-auto pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
         <div className="flex items-center gap-2">
-          <span>© 2026 MediAI Health Technologies Inc. All rights reserved.</span>
-        </div>
-
-        {/* Live Operational Status */}
-        <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1 rounded-full text-[11px]">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-slate-300 font-medium">All Clinical Telehealth Systems Operational</span>
-          <span className="text-slate-500">• 99.98% Uptime</span>
+          <span>© 2026 Bright Capital. Vigil is a Bright Capital product.</span>
         </div>
 
         <div className="flex items-center gap-1.5 text-slate-400">
-          <span>Engineered for accessible telehealth excellence</span>
+          <span>Care, watched over. Built in Nigeria.</span>
           <Heart className="w-3.5 h-3.5 text-indigo-400 fill-indigo-400" />
         </div>
       </div>

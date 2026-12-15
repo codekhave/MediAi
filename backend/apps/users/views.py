@@ -258,22 +258,22 @@ class DoctorDocumentUploadView(APIView):
             if request.user.role == 'doctor':
                 doctor = DoctorProfile.objects.create(
                     user=request.user,
-                    licence_number=f"DOC-PENDING-{uuid.uuid4().hex[:6].upper()}"
+                    licence_number=f"DOC-PENDING-{uuid.uuid4().hex[:6].upper()}",
+                    is_approved=False,
                 )
             else:
                 return Response({'error': 'Only doctors and specialists can upload verification documents.'}, status=status.HTTP_403_FORBIDDEN)
 
         document_type = request.data.get('document_type', 'licence')
         title = request.data.get('title', 'Medical Credential Certificate')
-        file_url = request.data.get('file_url', '')
-
         uploaded_file = request.FILES.get('file')
-        if uploaded_file:
-            from django.core.files.storage import default_storage
-            file_name = default_storage.save(f"doctor_docs/{doctor.id}_{uploaded_file.name}", uploaded_file)
-            file_url = f"/media/{file_name}"
-        elif not file_url:
-            file_url = "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800"
+        if not uploaded_file:
+            # A credential is the real document or nothing: never a placeholder image.
+            return Response({'error': 'Attach the document file (PDF or photo).'}, status=status.HTTP_400_BAD_REQUEST)
+        from django.core.files.storage import default_storage
+        file_name = default_storage.save(f"doctor_docs/{doctor.id}_{uuid.uuid4().hex[:8]}_{uploaded_file.name}",
+                                         uploaded_file)
+        file_url = f"private:{file_name}"     # served only via a signed link, to staff and the doctor
 
         doc = DoctorDocument.objects.create(
             doctor=doctor,

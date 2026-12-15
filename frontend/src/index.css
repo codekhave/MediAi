@@ -1,12 +1,66 @@
 @import "tailwindcss";
 
+/* Vigil by Bright Capital: the Bright Capital palette. Purple/violet utilities map to jade (care),
+   indigo to night (the house colour), so every page follows the brand without rewriting each class. */
+@theme {
+  --font-serif: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  --font-sans: Inter, "Helvetica Neue", Arial, sans-serif;
+  --color-purple-50: #EEF5F2;
+  --color-purple-100: #D6E8E0;
+  --color-purple-200: #AFD1C3;
+  --color-purple-300: #82B5A1;
+  --color-purple-400: #56957F;
+  --color-purple-500: #3D7E68;
+  --color-purple-600: #2F6B5A;
+  --color-purple-700: #25574A;
+  --color-purple-800: #1D453B;
+  --color-purple-900: #16352E;
+  --color-purple-950: #0C1F1A;
+  --color-violet-50: #EEF5F2;
+  --color-violet-100: #D6E8E0;
+  --color-violet-200: #AFD1C3;
+  --color-violet-300: #82B5A1;
+  --color-violet-400: #56957F;
+  --color-violet-500: #3D7E68;
+  --color-violet-600: #2F6B5A;
+  --color-violet-700: #25574A;
+  --color-violet-800: #1D453B;
+  --color-violet-900: #16352E;
+  --color-violet-950: #0C1F1A;
+  --color-fuchsia-50: #EEF5F2;
+  --color-fuchsia-100: #D6E8E0;
+  --color-fuchsia-200: #AFD1C3;
+  --color-fuchsia-300: #82B5A1;
+  --color-fuchsia-400: #56957F;
+  --color-fuchsia-500: #3D7E68;
+  --color-fuchsia-600: #2F6B5A;
+  --color-fuchsia-700: #25574A;
+  --color-fuchsia-800: #1D453B;
+  --color-fuchsia-900: #16352E;
+  --color-fuchsia-950: #0C1F1A;
+  --color-indigo-50: #F1F0F6;
+  --color-indigo-100: #E1DEEC;
+  --color-indigo-200: #C4BEDA;
+  --color-indigo-300: #A197C1;
+  --color-indigo-400: #7F72A6;
+  --color-indigo-500: #5B4A7A;
+  --color-indigo-600: #463A63;
+  --color-indigo-700: #352C4D;
+  --color-indigo-800: #242039;
+  --color-indigo-900: #11122A;
+  --color-indigo-950: #0A0A19;
+  --color-seal: #9E2B25;
+  --color-lamp: #B98E3E;
+  --color-paper: #F4EFE6;
+}
+
 @layer base {
   :root {
-    --primary: #7c3aed;
-    --primary-hover: #6d28d9;
-    --primary-light: #f5f3ff;
-    --primary-border: #ddd6fe;
-    --bg-main: #f8fafc;
+    --primary: #2F6B5A;
+    --primary-hover: #25574A;
+    --primary-light: #EEF5F2;
+    --primary-border: #AFD1C3;
+    --bg-main: #FBF8F2;
     --card-bg: #ffffff;
     --text-primary: #0f172a;
     --text-secondary: #475569;
@@ -54,3 +108,7 @@ body {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+
+/* Brand wordmark and page titles in the house serif */
+.brand-serif { font-family: var(--font-serif); letter-spacing: -0.01em; }
+h1 { font-family: var(--font-serif); }

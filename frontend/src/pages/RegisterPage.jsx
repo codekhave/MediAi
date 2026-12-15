@@ -246,7 +246,7 @@ export default function RegisterPage() {
             <Activity className="w-7 h-7" />
           </div>
           <span className="text-2xl font-black text-slate-900 tracking-tight">
-            Medi<span className="text-purple-600">AI</span>
+            Vigil
           </span>
         </Link>
         <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -320,7 +320,7 @@ export default function RegisterPage() {
                     type="text"
                     name="first_name"
                     required
-                    placeholder="e.g. Olivia"
+                    placeholder="e.g. Adaeze"
                     value={formData.first_name}
                     onChange={handleChange}
                     className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-600 focus:outline-none transition-all placeholder:text-slate-400"
@@ -332,7 +332,7 @@ export default function RegisterPage() {
                     type="text"
                     name="last_name"
                     required
-                    placeholder="e.g. Taylor"
+                    placeholder="e.g. Okafor"
                     value={formData.last_name}
                     onChange={handleChange}
                     className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-600 focus:outline-none transition-all placeholder:text-slate-400"
@@ -369,7 +369,7 @@ export default function RegisterPage() {
                   <input
                     type="tel"
                     name="phone_number"
-                    placeholder="+1 (555) 000-0000"
+                    placeholder="+234 803 000 0000"
                     value={formData.phone_number}
                     onChange={handleChange}
                     className="w-full pl-10 pr-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-600 focus:outline-none transition-all placeholder:text-slate-400"
@@ -461,9 +461,9 @@ export default function RegisterPage() {
 
               {/* Terms and Clinical Disclaimers */}
               <div className="text-[11px] text-slate-500 leading-relaxed pt-1">
-                By registering, you agree to MediAI's{' '}
+                By registering, you agree to Vigil's{' '}
                 <span className="text-purple-700 font-semibold cursor-pointer hover:underline">Terms of Clinical Telehealth</span> and{' '}
-                <span className="text-purple-700 font-semibold cursor-pointer hover:underline">HIPAA Data Protection Policy</span>.
+                <span className="text-purple-700 font-semibold cursor-pointer hover:underline">Privacy Policy (NDPA 2023)</span>.
               </div>
 
               {/* Submit Button */}
@@ -489,7 +489,7 @@ export default function RegisterPage() {
               <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-center gap-4 text-[11px] font-semibold text-slate-500">
                 <span className="flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  HIPAA Compliant
+                  NDPA 2023 Privacy
                 </span>
                 <span className="flex items-center gap-1">
                   <Lock className="w-3.5 h-3.5 text-indigo-600" />
@@ -607,7 +607,7 @@ export default function RegisterPage() {
               {/* Security Footnote */}
               <div className="pt-2 text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Protected by MediAI End-to-End Cryptographic Security</span>
+                <span>Codes are sent only to your email</span>
               </div>
 
             </div>

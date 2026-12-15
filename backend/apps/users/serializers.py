@@ -38,6 +38,14 @@ class PatientProfileSerializer(serializers.ModelSerializer):
 
 
 class DoctorDocumentSerializer(serializers.ModelSerializer):
+    file_url = serializers.SerializerMethodField()
+
+    def get_file_url(self, obj):
+        if obj.file_url.startswith('private:'):
+            from .files import signed_url
+            return signed_url(self.context.get('request'), 'credential', obj.id)
+        return obj.file_url
+
     class Meta:
         model = DoctorDocument
         fields = '__all__'
@@ -189,7 +197,7 @@ class VerifyOTPSerializer(serializers.Serializer):
         refresh['name'] = user.full_name
 
         return {
-            'message': 'Email verified successfully! Welcome to MediAI.',
+            'message': 'Email verified successfully! Welcome to Vigil.',
             'email': user.email,
             'user': UserSerializer(user).data,
             'token': str(refresh.access_token),

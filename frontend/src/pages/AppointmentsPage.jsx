@@ -1,3 +1,4 @@
+import { naira } from '../utils/money'
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/useAuthStore'
@@ -36,15 +37,6 @@ export default function AppointmentsPage() {
       console.error(err)
     } finally {
       setLoading(false)
-    }
-  }
-
-  const handlePay = async (appointmentId) => {
-    try {
-      await api.post(`/appointments/${appointmentId}/pay/`)
-      fetchAppointments()
-    } catch (err) {
-      alert('Payment processing error.')
     }
   }
 
@@ -143,13 +135,13 @@ export default function AppointmentsPage() {
                   
                   {/* Payment Button for Patient */}
                   {user?.role === 'patient' && app.payment && app.payment.status === 'pending' && (
-                    <button
-                      onClick={() => handlePay(app.id)}
-                      className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm flex items-center gap-1.5"
+                    <span
+                      title="Online payment opens soon. Nothing is charged in the app."
+                      className="px-4 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl flex items-center gap-1.5"
                     >
                       <CreditCard className="w-4 h-4" />
-                      Pay Fee (${app.payment.amount})
-                    </button>
+                      Fee {naira(app.payment.amount)} · payment opens soon
+                    </span>
                   )}
 
                   {/* Doctor Confirm Button */}

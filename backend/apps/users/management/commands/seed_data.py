@@ -5,10 +5,10 @@ from apps.ai_engine.models import Symptom
 from apps.community.models import HealthArticle, CreatorProfile
 
 class Command(BaseCommand):
-    help = 'Seeds initial specializations, symptoms, demo users, specialists, and rich community articles'
+    help = 'Seeds reference data only (specialties, symptoms, editorial guides) and locks old demo accounts'
 
     def handle(self, *args, **options):
-        self.stdout.write('Seeding comprehensive MediAI production data...')
+        self.stdout.write('Seeding Vigil reference data (specialties, symptoms, editorial guides)...')
 
         # 1. Specializations
         specs_data = [
@@ -25,6 +25,10 @@ class Command(BaseCommand):
             ('Physical Therapy & Sports Medicine', 'Musculoskeletal rehabilitation, exercise physiology, and movement science', 'Activity'),
             ('Sleep & Circadian Medicine', 'Sleep architecture, circadian rhythm alignment, and hormonal health', 'Clock'),
             ('Preventive Longevity Medicine', 'Cellular repair, biomarker optimization, and preventative healthcare', 'ShieldCheck'),
+            ('Family Medicine', 'First-contact care for the whole family', 'Users'),
+            ('Internal Medicine', 'Adult medicine: hypertension, diabetes, infections', 'Stethoscope'),
+            ('Obstetrics & Gynaecology', 'Pregnancy, antenatal care and women\'s health', 'Baby'),
+            ('Infectious Diseases', 'Malaria, typhoid, HIV, TB and tropical infections', 'ShieldAlert'),
         ]
         created_specs = {}
         for name, desc, icon in specs_data:
@@ -56,167 +60,27 @@ class Command(BaseCommand):
 
         self.stdout.write('Configured symptoms database.')
 
-        # 3. Demo Admin User
-        admin_user, _ = User.objects.get_or_create(
-            email='admin@mediai.com',
-            defaults={
-                'first_name': 'System',
-                'last_name': 'Administrator',
-                'role': 'admin',
-                'is_staff': True,
-                'is_superuser': True,
-                'is_email_verified': True
-            }
-        )
-        admin_user.set_password('admin123')
-        admin_user.save()
-        self.stdout.write('Configured Admin user: admin@mediai.com / admin123')
-
-        # 4. Multi-Disciplinary Specialists & Doctors
-        specialists = [
-            {
-                'email': 'doctor@mediai.com',
-                'first_name': 'Sarah',
-                'last_name': 'Jenkins',
-                'spec_name': 'Cardiology',
-                'licence': 'MD-CARDIO-8890',
-                'hospital': 'Johns Hopkins Hospital',
-                'bio': 'Board-certified cardiologist specializing in preventive cardiovascular medicine, arterial compliance, and non-invasive hemodynamics.',
-                'avatar': 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&q=80',
-                'title': 'Consultant Cardiologist & Clinical Fellow',
-                'fee': Decimal('75.00')
-            },
-            {
-                'email': 'david.chen@mediai.com',
-                'first_name': 'David',
-                'last_name': 'Chen',
-                'spec_name': 'Neurology',
-                'licence': 'MD-NEURO-77144',
-                'hospital': 'Mount Sinai Health System',
-                'bio': 'Attending Neurologist and researcher investigating sleep architecture, migraine neurovascular pathways, and glymphatic waste clearance.',
-                'avatar': 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&q=80',
-                'title': 'Attending Neurologist',
-                'fee': Decimal('85.00')
-            },
-            {
-                'email': 'elena.rostova@mediai.com',
-                'first_name': 'Elena',
-                'last_name': 'Rostova',
-                'spec_name': 'Clinical Psychology & Psychotherapy',
-                'licence': 'PSY-CLIN-99412',
-                'hospital': 'Columbia University Medical Center',
-                'bio': 'Licensed Clinical Psychologist and Cognitive Behavioral Therapist specializing in somatic stress reduction, neuro-resilience, and anxiety disorders.',
-                'avatar': 'https://images.unsplash.com/photo-1594824813576-69d51152d2f7?w=400&q=80',
-                'title': 'Licensed Clinical Psychologist',
-                'fee': Decimal('70.00')
-            },
-            {
-                'email': 'maya.lin@mediai.com',
-                'first_name': 'Maya',
-                'last_name': 'Lin',
-                'spec_name': 'Clinical Nutrition & Dietetics',
-                'licence': 'RD-METAB-55321',
-                'hospital': 'Stanford Preventive Health Clinic',
-                'bio': 'Registered Dietitian and Clinical Nutritionist focusing on metabolic flexibility, postprandial glucose stability, and whole-food nutritional medicine across socioeconomic tiers.',
-                'avatar': 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&q=80',
-                'title': 'Clinical Dietitian & Nutritionist',
-                'fee': Decimal('60.00')
-            },
-            {
-                'email': 'marcus.cole@mediai.com',
-                'first_name': 'Marcus',
-                'last_name': 'Cole',
-                'spec_name': 'Physical Therapy & Sports Medicine',
-                'licence': 'DPT-SPORT-44109',
-                'hospital': 'US Sports Performance Center',
-                'bio': 'Doctor of Physical Therapy and movement physiologist dedicated to musculoskeletal longevity, Zone 2 endurance, and metabolic remodeling through resistance stimulus.',
-                'avatar': 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&q=80',
-                'title': 'Doctor of Physical Therapy & Physiologist',
-                'fee': Decimal('65.00')
-            },
-        ]
-
-        doctor_profiles = {}
-        for s in specialists:
-            u, _ = User.objects.get_or_create(
-                email=s['email'],
-                defaults={
-                    'first_name': s['first_name'],
-                    'last_name': s['last_name'],
-                    'role': 'doctor',
-                    'avatar': s['avatar'],
-                    'is_active': True,
-                    'is_email_verified': True
-                }
-            )
-            u.avatar = s['avatar']
-            u.set_password('doctor123')
+        # 3. No demo accounts, ever. Earlier versions created admin@mediai.com / admin123 and doctor/patient
+        # accounts with known passwords on every deploy. Any that still exist are locked here: no password,
+        # inactive, hidden from the directory. Real staff are created with `python manage.py createsuperuser`.
+        demo_emails = ['admin@mediai.com', 'doctor@mediai.com', 'david.chen@mediai.com', 'elena.rostova@mediai.com',
+                       'maya.lin@mediai.com', 'marcus.cole@mediai.com', 'patient@mediai.com']
+        locked = 0
+        for u in User.objects.filter(email__in=demo_emails):
+            u.set_unusable_password()
+            u.is_active = False
+            u.is_staff = False
+            u.is_superuser = False
             u.save()
+            DoctorProfile.objects.filter(user=u).update(is_approved=False, is_verified=False,
+                                                        is_available_for_emergency=False)
+            locked += 1
+        if locked:
+            self.stdout.write(self.style.WARNING(f'Locked {locked} old demo account(s) with known passwords.'))
 
-            dp, _ = DoctorProfile.objects.update_or_create(
-                user=u,
-                defaults={
-                    'specialization': created_specs.get(s['spec_name']),
-                    'licence_number': s['licence'],
-                    'years_of_experience': 12,
-                    'bio': s['bio'],
-                    'hospital_affiliation': s['hospital'],
-                    'consultation_fee': s['fee'],
-                    'is_verified': True,
-                    'is_approved': True,
-                    'is_available_for_emergency': True,
-                    'rating': 4.95,
-                    'total_reviews': 38
-                }
-            )
-            doctor_profiles[s['last_name']] = dp
-
-            # Ensure CreatorProfile for Community publishing & creator studio
-            CreatorProfile.objects.update_or_create(
-                user=u,
-                defaults={
-                    'professional_title': s['title'],
-                    'bio': s['bio'],
-                    'is_verified': True,
-                    'is_monetization_approved': True,
-                    'verification_documents_uploaded': True,
-                    'total_earned': Decimal('142.50'),
-                    'pending_payout': Decimal('48.50'),
-                    'payout_bank_details': 'Chase Premier Checking (Verified)'
-                }
-            )
-
-        self.stdout.write(f'Configured {len(doctor_profiles)} Specialists and verified Creator Profiles.')
-
-        # 5. Demo Patient User
-        pat_user, _ = User.objects.get_or_create(
-            email='patient@mediai.com',
-            defaults={
-                'first_name': 'Daniel',
-                'last_name': 'Echo',
-                'role': 'patient',
-                'is_email_verified': True,
-                'avatar': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'
-            }
-        )
-        pat_user.set_password('patient123')
-        pat_user.save()
-        PatientProfile.objects.get_or_create(
-            user=pat_user,
-            defaults={
-                'blood_group': 'O+',
-                'allergies': 'Penicillin',
-                'chronic_conditions': 'Mild Asthma'
-            }
-        )
-        self.stdout.write('Configured Patient user: patient@mediai.com / patient123')
-
-        # 6. Comprehensive Community Health Articles & Guides
-        primary_doc = doctor_profiles.get('Jenkins')
-        cole_doc = doctor_profiles.get('Cole', primary_doc)
-        lin_doc = doctor_profiles.get('Lin', primary_doc)
-        chen_doc = doctor_profiles.get('Chen', primary_doc)
-        rostova_doc = doctor_profiles.get('Rostova', primary_doc)
+        # 4. Health guides: written as Vigil Editorial, never credited to a doctor who didn't write them, and
+        # with no invented views, likes or earnings. A verified doctor can review and sign them later.
+        primary_doc = cole_doc = lin_doc = chen_doc = rostova_doc = None
 
         articles_to_seed = [
             # 1. PHYSIOLOGY OF MOVEMENT
@@ -327,7 +191,7 @@ Whether spending $3 a day or $50 a day, your body cell membranes respond to iden
 - **Elevated:** 120-129 / < 80 mmHg.
 - **Stage 1 Hypertension:** 130-139 / 80-89 mmHg.
 - **Stage 2 Hypertension:** >= 140 / >= 90 mmHg.
-- **CRITICAL HYPERTENSIVE CRISIS:** > 180 and/or > 120 mmHg -> Trigger MediAI Emergency SOS or emergency department immediately.""",
+- **CRITICAL HYPERTENSIVE CRISIS:** > 180 and/or > 120 mmHg -> Use Vigil Emergency or call 112 or emergency department immediately.""",
                 "author_role_badge": "Dr. Sarah Jenkins • Cardiologist",
                 "author_type": "doctor",
                 "earnings": Decimal("52.80"),
@@ -549,26 +413,26 @@ Discovered by neurobiologists, the **Physiological Sigh** is a two-breath inhala
             HealthArticle.objects.update_or_create(
                 title=item['title'],
                 defaults={
-                    'author': doc,
-                    'creator_user': doc.user if doc else None,
-                    'author_name_display': f"Dr. {doc.user.full_name}" if doc else "MediAI Medical Board",
-                    'author_role_badge': item.get('author_role_badge', 'Verified Medical Specialist'),
-                    'author_type': item.get('author_type', 'doctor'),
+                    'author': None,
+                    'creator_user': None,
+                    'author_name_display': 'Vigil Editorial',
+                    'author_role_badge': 'Editorial: awaiting doctor review',
+                    'author_type': 'contributor',
                     'category': item['category'],
                     'read_time': item['read_time'],
                     'cover_image': item['cover_image'],
                     'video_url': item.get('video_url') or '',
                     'summary': item['summary'],
                     'content': item['content'],
-                    'likes_count': item['likes_count'],
-                    'views_count': item['views_count'],
-                    'earnings': item['earnings'],
-                    'is_verified_creator': True,
-                    'is_monetized': True,
+                    'likes_count': 0,
+                    'views_count': 0,
+                    'earnings': Decimal('0'),
+                    'is_verified_creator': False,
+                    'is_monetized': False,
                     'is_published': True
                 }
             )
             count += 1
 
         self.stdout.write(f'Successfully seeded {count} published Health & Wellness Articles.')
-        self.stdout.write(self.style.SUCCESS('MediAI production database fully seeded with specialists & community articles!'))
+        self.stdout.write(self.style.SUCCESS('Vigil reference data ready. No accounts were created.'))

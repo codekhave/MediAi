@@ -76,7 +76,7 @@ export default function LandingPage() {
                       AI
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-slate-900">MediAI Triage Assistant</div>
+                      <div className="text-xs font-bold text-slate-900">Vigil Triage</div>
                       <div className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
                         Active Symptom Check
@@ -91,8 +91,8 @@ export default function LandingPage() {
                   "Based on reported symptoms (Fever, Mild Headache), formal consultation with a General Practitioner is recommended."
                 </p>
                 <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
-                  <span>Suggested Doctor: Dr. Sarah Jenkins</span>
-                  <span className="text-purple-600 font-bold">$75.00</span>
+                  <span>Suggested: a General Practitioner</span>
+                  <span className="text-purple-600 font-bold">₦15,000</span>
                 </div>
               </div>
 
@@ -124,7 +124,7 @@ export default function LandingPage() {
             Everything You Need for Seamless Remote Care
           </p>
           <p className="text-slate-600 text-base">
-            MediAI unifies disconnected healthcare steps into one cohesive, role-separated platform.
+            Vigil unifies disconnected healthcare steps into one cohesive, role-separated platform.
           </p>
         </div>
 

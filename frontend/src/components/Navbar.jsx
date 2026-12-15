@@ -28,11 +28,11 @@ export default function Navbar() {
             <Activity className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-2xl font-extrabold tracking-tight text-slate-900">
-              Medi<span className="text-purple-600">AI</span>
+            <span className="brand-serif text-3xl font-bold tracking-tight text-slate-900">
+              Vigil
             </span>
             <span className="hidden sm:inline-block text-[10px] bg-purple-100 text-purple-700 font-semibold px-2 py-0.5 rounded-full ml-2">
-              Telehealth
+              by Bright Capital
             </span>
           </div>
         </Link>

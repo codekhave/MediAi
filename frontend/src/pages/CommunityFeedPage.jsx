@@ -1,3 +1,4 @@
+import { naira } from '../utils/money'
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/useAuthStore'
@@ -254,7 +255,7 @@ export default function CommunityFeedPage() {
       setSelectedAuthorModal({
         name: art.author_name,
         title: art.author_specialization || 'Clinical Specialist',
-        hospital: art.author_hospital || 'MediAI Clinical Network',
+        hospital: art.author_hospital || 'Independent practice',
         bio: art.author_bio || 'Dedicated medical professional focused on evidence-based preventative health.',
         avatar: art.author_avatar,
         rating: art.author_rating || '4.95',
@@ -433,7 +434,7 @@ export default function CommunityFeedPage() {
               Health & Wellness Journal
             </h1>
             <p className="text-sm text-slate-500 max-w-2xl leading-relaxed">
-              Clinical guides, nutrition protocols, and video tutorials authored by verified medical doctors, psychologists, and specialists.
+              Health guides from Vigil Editorial. Each one shows whether a verified doctor has reviewed it yet.
             </p>
           </div>
 
@@ -627,7 +628,7 @@ export default function CommunityFeedPage() {
 
         {/* Discreet footer notice for accreditation */}
         <div className="mt-16 text-center text-xs text-slate-400">
-          MediAI verified articles and protocols are authored by certified physicians and licensed practitioners.{' '}
+          Vigil articles and protocols are authored by certified physicians and licensed practitioners.{' '}
           <Link to="/doctors" className="text-purple-600 font-bold hover:underline">
             Explore our verified specialist directory →
           </Link>
@@ -921,12 +922,12 @@ export default function CommunityFeedPage() {
                   </div>
 
                   <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 text-center">
-                    <div className="text-2xl font-extrabold text-emerald-700">${creatorData.metrics.total_earned}</div>
+                    <div className="text-2xl font-extrabold text-emerald-700">{naira(creatorData.metrics.total_earned)}</div>
                     <div className="text-[10px] font-bold text-emerald-800 uppercase">Total Earned</div>
                   </div>
 
                   <div className="bg-purple-50 p-4 rounded-2xl border border-purple-200 text-center">
-                    <div className="text-2xl font-extrabold text-purple-700">${creatorData.metrics.pending_payout}</div>
+                    <div className="text-2xl font-extrabold text-purple-700">{naira(creatorData.metrics.pending_payout)}</div>
                     <div className="text-[10px] font-bold text-purple-800 uppercase">Pending Balance</div>
                   </div>
                 </div>

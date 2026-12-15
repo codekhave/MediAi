@@ -40,7 +40,7 @@ export default function VideoConsultationPage() {
           </button>
           <div>
             <h1 className="text-base font-extrabold text-white flex items-center gap-2">
-              MediAI Encrypted Video Room
+              Vigil Video Room
               <ShieldCheck className="w-4 h-4 text-purple-400" />
             </h1>
             {roomData && (

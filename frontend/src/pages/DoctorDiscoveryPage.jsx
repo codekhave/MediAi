@@ -1,3 +1,4 @@
+import { naira } from '../utils/money'
 import React, { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import api from '../services/api'
@@ -197,7 +198,7 @@ export default function DoctorDiscoveryPage() {
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] text-slate-400 uppercase font-bold block">Consultation Fee</span>
-                    <span className="text-lg font-extrabold text-slate-900">${doc.consultation_fee}</span>
+                    <span className="text-lg font-extrabold text-slate-900">{naira(doc.consultation_fee)}</span>
                   </div>
                   <button
                     onClick={() => setBookingDoctor(doc)}
@@ -295,7 +296,7 @@ export default function DoctorDiscoveryPage() {
                 <div className="pt-2 flex items-center justify-between border-t border-slate-100">
                   <div className="text-xs">
                     <span className="text-slate-400 block font-bold">Total Fee</span>
-                    <span className="text-base font-extrabold text-purple-700">${bookingDoctor.consultation_fee}</span>
+                    <span className="text-base font-extrabold text-purple-700">{naira(bookingDoctor.consultation_fee)}</span>
                   </div>
                   <button
                     type="submit"

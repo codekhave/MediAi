@@ -36,7 +36,7 @@ class Appointment(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.jitsi_room_name:
-            self.jitsi_room_name = f"MediAI-Consult-{self.id.hex[:12]}"
+            self.jitsi_room_name = f"Vigil-Consult-{self.id.hex}"
         super().save(*args, **kwargs)
 
     def __str__(self):

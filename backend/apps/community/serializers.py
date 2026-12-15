@@ -30,7 +30,7 @@ class HealthArticleSerializer(serializers.ModelSerializer):
             return obj.author.user.full_name
         if obj.creator_user:
             return obj.creator_user.full_name
-        return obj.author_name_display or "MediAI Clinical Fellow"
+        return obj.author_name_display or "Vigil Editorial"
 
     def get_author_avatar(self, obj):
         if obj.author and obj.author.user and obj.author.user.avatar:
@@ -47,7 +47,7 @@ class HealthArticleSerializer(serializers.ModelSerializer):
     def get_author_hospital(self, obj):
         if obj.author:
             return obj.author.hospital_affiliation
-        return "MediAI Certified Healthcare Network"
+        return "Independent practice"
 
     def get_author_doctor_id(self, obj):
         if obj.author:

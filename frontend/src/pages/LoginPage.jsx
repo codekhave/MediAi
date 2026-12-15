@@ -164,7 +164,7 @@ export default function LoginPage() {
             <Activity className="w-7 h-7" />
           </div>
           <span className="text-2xl font-black text-slate-900 tracking-tight">
-            Medi<span className="text-purple-600">AI</span>
+            Vigil
           </span>
         </Link>
         <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -268,7 +268,7 @@ export default function LoginPage() {
           <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-3 text-[11px] font-semibold text-slate-400">
             <span className="flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              HIPAA Verified
+              NDPA 2023 Privacy
             </span>
             <span className="flex items-center gap-1">
               <Lock className="w-3.5 h-3.5 text-indigo-600" />

@@ -234,7 +234,7 @@ export default function DoctorDashboard() {
                   onChange={(e) => setDocForm({ ...docForm, document_type: e.target.value })}
                   className="w-full p-2.5 bg-white rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
                 >
-                  <option value="licence">Medical Practicing Licence</option>
+                  <option value="licence">MDCN Practising Licence</option>
                   <option value="degree">MBBS / MD / Clinical Degree Certificate</option>
                   <option value="id_card">Government-Issued National ID / Passport</option>
                   <option value="other">Specialist Board Certification / Fellowship</option>
