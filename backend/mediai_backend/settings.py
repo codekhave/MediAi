@@ -10,11 +10,25 @@ load_dotenv(os.path.join(BASE_DIR.parent, '.env'))
 import sys
 sys.path.insert(0, os.path.join(BASE_DIR, 'apps'))
 
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-mediai-telehealth-platform-secret-key-2026')
+def _env_bool(name, default=False):
+    return os.environ.get(name, str(default)).strip().lower() in ('1', 'true', 'yes', 'on')
 
-DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+def _env_list(name, default=''):
+    return [x.strip() for x in os.environ.get(name, default).split(',') if x.strip()]
+
+
+# Vigil by Bright Capital. Safe by default: production unless DEBUG is switched on explicitly.
+DEBUG = _env_bool('DEBUG', False)
+
+SECRET_KEY = os.environ.get('SECRET_KEY', '')
+if not SECRET_KEY:
+    if not DEBUG:
+        from django.core.exceptions import ImproperlyConfigured
+        raise ImproperlyConfigured('SECRET_KEY must be set in production (DEBUG is off).')
+    SECRET_KEY = 'dev-only-not-secret-vigil'
+
+ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '')
 
 INSTALLED_APPS = [
     'daphne',
@@ -96,8 +110,8 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'UTC'
+LANGUAGE_CODE = 'en-gb'
+TIME_ZONE = 'Africa/Lagos'
 USE_I18N = True
 USE_TZ = True
 
@@ -133,8 +147,29 @@ SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
-CORS_ALLOW_ALL_ORIGINS = True
+# Only the app's own front ends may call the API (comma-separated full origins).
+CORS_ALLOWED_ORIGINS = _env_list('CORS_ALLOWED_ORIGINS', 'http://localhost:5173' if DEBUG else '')
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 CORS_ALLOW_CREDENTIALS = True
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', True)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = 'DENY'
+    SECURE_REFERRER_POLICY = 'same-origin'
+    if not os.environ.get('DATABASE_URL'):
+        from django.core.exceptions import ImproperlyConfigured
+        raise ImproperlyConfigured('DATABASE_URL (Postgres) must be set in production: SQLite on a cloud host is wiped '
+                                   'on every deploy, and this is health data.')
+
+# Patient files are private: served only through checked API views, never as public static files.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 25 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 25 * 1024 * 1024
 
 # Channels Layer configuration (use in-memory for local dev simplicity or redis if available)
 REDIS_URL = os.environ.get('REDIS_URL')
@@ -155,7 +190,6 @@ else:
     }
 
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
-ADMIN_REGISTRATION_SECRET = os.environ.get('ADMIN_REGISTRATION_SECRET', 'admin-secret-key-12345')
 
 # Production Email Configuration (SMTP / Live Delivery)
 EMAIL_BACKEND = os.environ.get(
@@ -169,5 +203,5 @@ EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'False').lower() in ('true', '1'
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', 10))
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'MediAI Clinical Health <noreply@mediai-health.com>')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Vigil by Bright Capital <no-reply@localhost>')
 

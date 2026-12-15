@@ -22,12 +22,18 @@ class AppointmentListCreateView(generics.ListCreateAPIView):
         return Appointment.objects.none()
 
     def perform_create(self, serializer):
+        from rest_framework.exceptions import PermissionDenied, ValidationError
+        if self.request.user.role != 'patient':
+            raise PermissionDenied('Only patients book consultations.')
+        doctor = serializer.validated_data.get('doctor')
+        if doctor is None or not doctor.is_approved:
+            raise ValidationError({'doctor': 'This doctor is not verified yet.'})
         appointment = serializer.save(patient=self.request.user)
-        # Create a pending demonstration payment record automatically
+        # The fee is recorded, never charged: payments are OFF until the owner connects a processor.
         Payment.objects.create(
             appointment=appointment,
             amount=appointment.doctor.consultation_fee,
-            currency='USD',
+            currency='NGN',
             status='pending',
             transaction_reference=f"PAY-{uuid.uuid4().hex[:10].upper()}"
         )
@@ -44,6 +50,20 @@ class AppointmentDetailView(generics.RetrieveUpdateAPIView):
         elif user.role == 'doctor':
             return Appointment.objects.filter(doctor__user=user)
         return Appointment.objects.all()
+
+    def perform_update(self, serializer):
+        from rest_framework.exceptions import PermissionDenied
+        from apps.users.access import is_staff
+        user, appt = self.request.user, serializer.instance
+        data = dict(serializer.validated_data)
+        if 'doctor' in data and data['doctor'] != appt.doctor and not is_staff(user):
+            raise PermissionDenied('An appointment cannot be moved to another doctor.')
+        new = data.get('status')
+        if new and not is_staff(user):
+            allowed = {'cancelled'} if user == appt.patient else {'confirmed', 'cancelled', 'completed'}
+            if new not in allowed:
+                raise PermissionDenied(f'You cannot set this appointment to {new}.')
+        serializer.save()
 
 
 class AppointmentRoomView(APIView):
@@ -76,6 +96,11 @@ class ConsultationNoteView(APIView):
         if not appointment:
             return Response({'error': 'Appointment not found'}, status=status.HTTP_404_NOT_FOUND)
         
+        user = request.user
+        from apps.users.access import is_staff
+        if user != appointment.patient and user != appointment.doctor.user and not is_staff(user):
+            return Response({'error': 'Appointment not found'}, status=status.HTTP_404_NOT_FOUND)
+
         note = getattr(appointment, 'consultation_note', None)
         if not note:
             return Response({'error': 'No consultation note found'}, status=status.HTTP_404_NOT_FOUND)
@@ -116,6 +141,11 @@ class PaymentConfirmView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, appointment_id):
+        # Payments are OFF in Vigil: no processor is connected and nothing is charged. Only staff may mark a
+        # payment as received (e.g. a confirmed bank transfer). Patients and doctors cannot confirm their own.
+        from apps.users.access import is_staff
+        if not is_staff(request.user):
+            return Response({'error': 'Only staff can confirm a payment.'}, status=status.HTTP_403_FORBIDDEN)
         payment = Payment.objects.filter(appointment_id=appointment_id).first()
         if not payment:
             return Response({'error': 'Payment record not found'}, status=status.HTTP_404_NOT_FOUND)

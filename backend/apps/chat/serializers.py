@@ -16,13 +16,12 @@ class MessageSerializer(serializers.ModelSerializer):
             'is_read', 'timestamp'
         ]
         read_only_fields = ['id', 'conversation', 'sender', 'timestamp']
+        extra_kwargs = {'file': {'write_only': True}}   # never expose the raw storage path
 
     def get_file_url(self, obj):
         if obj.file:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.file.url)
-            return obj.file.url
+            from apps.users.files import signed_url
+            return signed_url(self.context.get('request'), 'message', obj.id)
         return None
 
 

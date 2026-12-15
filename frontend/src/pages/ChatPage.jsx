@@ -347,9 +347,10 @@ export default function ChatPage() {
     }
 
     const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-    const wsHost = isLocal ? 'localhost:8000' : 'mediai-1-dfc2.onrender.com'
+    const wsHost = import.meta.env.VITE_WS_HOST || (isLocal ? 'localhost:8000' : window.location.host)
     const wsScheme = isLocal ? 'ws' : 'wss'
-    const wsUrl = `${wsScheme}://${wsHost}/ws/chat/${convId}/`
+    const token = localStorage.getItem('medi_access_token') || ''
+    const wsUrl = `${wsScheme}://${wsHost}/ws/chat/${convId}/?token=${encodeURIComponent(token)}`
     
     try {
       const socket = new WebSocket(wsUrl)

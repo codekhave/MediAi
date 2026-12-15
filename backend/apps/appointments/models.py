@@ -69,7 +69,7 @@ class Payment(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     appointment = models.OneToOneField(Appointment, on_delete=models.CASCADE, related_name='payment')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    currency = models.CharField(max_length=10, default='USD')
+    currency = models.CharField(max_length=10, default='NGN')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     provider = models.CharField(max_length=50, default='demo')
     transaction_reference = models.CharField(max_length=100, unique=True)

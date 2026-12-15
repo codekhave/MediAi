@@ -6,6 +6,7 @@ from django.db.models import Q
 from .models import Conversation, Message
 from .serializers import ConversationSerializer, MessageSerializer
 from apps.users.models import DoctorProfile, User
+from apps.users.access import in_conversation, is_staff, treats
 
 def _resolve_doctor_profile(doctor_id):
     """Safely find a DoctorProfile by profile ID or user ID."""
@@ -67,31 +68,28 @@ class ConversationListCreateView(APIView):
         patient_id = request.data.get('patient_id')
 
         if user.role == 'doctor':
-            doctor = DoctorProfile.objects.filter(user=user).first()
+            doctor = DoctorProfile.objects.filter(user=user, is_approved=True).first()
             if not doctor:
-                # Auto-initialize doctor profile if not already seeded
-                doctor = DoctorProfile.objects.create(
-                    user=user,
-                    licence_number=f"MD-{str(user.id)[:8].upper()}",
-                    is_verified=True,
-                    is_approved=True
-                )
+                return Response({'error': 'Your account is waiting for MDCN verification by staff.'},
+                                status=status.HTTP_403_FORBIDDEN)
 
             patient = _resolve_patient_user(patient_id)
-            if not patient:
-                # If doctor didn't provide patient_id, grab the most recent patient or fail gracefully
-                patient = User.objects.filter(role='patient').exclude(id=user.id).first()
-
-            if not patient:
-                return Response({'error': 'Patient not found for consultation channel'}, status=status.HTTP_404_NOT_FOUND)
+            # A doctor may only open a chat with a patient they treat (an appointment or an assigned emergency).
+            if not patient or not treats(user, patient):
+                return Response({'error': 'You can only message patients you are treating.'}, status=status.HTTP_404_NOT_FOUND)
 
             conv, created = Conversation.objects.get_or_create(patient=patient, doctor=doctor)
         else:
             # Patient initiating consultation
+            if user.role != 'patient':
+                return Response({'error': 'Only patients and doctors use consultation chat.'}, status=status.HTTP_403_FORBIDDEN)
             doctor = _resolve_doctor_profile(doctor_id)
+            if doctor is not None and not doctor.is_approved:
+                doctor = None
             if not doctor:
-                # Fallback to the first available approved specialist
-                doctor = DoctorProfile.objects.filter(is_approved=True).first() or DoctorProfile.objects.first()
+                # Fallback to the first available verified specialist
+                doctor = DoctorProfile.objects.filter(is_approved=True, is_available_for_emergency=True).first() \
+                    or DoctorProfile.objects.filter(is_approved=True).first()
 
             if not doctor:
                 return Response({'error': 'No specialist is currently available for consultation'}, status=status.HTTP_404_NOT_FOUND)
@@ -106,11 +104,10 @@ class MessageListCreateView(generics.ListCreateAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        conv_id = self.kwargs.get('conversation_id')
-        try:
-            return Message.objects.filter(conversation_id=conv_id)
-        except Exception:
+        conv = Conversation.objects.filter(id=self.kwargs.get('conversation_id')).first()
+        if conv is None or not in_conversation(self.request.user, conv):
             return Message.objects.none()
+        return Message.objects.filter(conversation=conv)
 
     def perform_create(self, serializer):
         conv_id = self.kwargs.get('conversation_id')
@@ -119,7 +116,9 @@ class MessageListCreateView(generics.ListCreateAPIView):
         except Exception:
             conv = None
 
-        if not conv:
+        if not conv or not in_conversation(self.request.user, conv) or is_staff(self.request.user) and \
+                self.request.user.id not in (conv.patient_id, conv.doctor.user_id):
+            # staff may read a conversation for safety review, but never write into someone else's consultation
             raise drf_serializers.ValidationError({'error': 'Consultation conversation not found'})
 
         file_obj = self.request.FILES.get('file')

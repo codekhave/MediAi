@@ -31,8 +31,6 @@ export default function RegisterPage() {
   const [resendCooldown, setResendCooldown] = useState(0)
   const [otpLoading, setOtpLoading] = useState(false)
   const [otpSuccess, setOtpSuccess] = useState(false)
-  const [fetchingCode, setFetchingCode] = useState(false)
-  const [autoFilledNotice, setAutoFilledNotice] = useState(false)
 
   const otpInputsRef = useRef([])
   const { setAuth } = useAuthStore()
@@ -234,27 +232,7 @@ export default function RegisterPage() {
     }
   }
 
-  // Instant Code Retrieval Helper (Guarantees zero blocking from email gateway delays)
-  const handleFetchInstantCode = async () => {
-    setFetchingCode(true)
-    setError('')
-    try {
-      const res = await api.post('/auth/otp-status/', {
-        email: formData.email,
-        purpose: 'registration'
-      })
-      if (res.data?.otp_code) {
-        const digits = res.data.otp_code.split('')
-        setOtp(digits)
-        setAutoFilledNotice(true)
-        setTimeout(() => setAutoFilledNotice(false), 5000)
-      }
-    } catch (err) {
-      setError('Could not retrieve code. Please ensure your email is correct or click Resend.')
-    } finally {
-      setFetchingCode(false)
-    }
-  }
+
 
 
 
@@ -422,12 +400,12 @@ export default function RegisterPage() {
 
                   <div>
                     <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-1">
-                      Medical Licence Number
+                      MDCN Registration (Folio) Number
                     </label>
                     <input
                       type="text"
                       name="licence_number"
-                      placeholder="e.g. MD-CARDIO-99214"
+                      placeholder="Your MDCN folio number (checked by staff before approval)" required
                       value={formData.licence_number}
                       onChange={handleChange}
                       className="w-full px-3.5 py-2.5 border border-purple-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-600 focus:outline-none bg-white placeholder:text-slate-400"
@@ -597,25 +575,9 @@ export default function RegisterPage() {
                 </button>
               </div>
 
-              {/* Instant Delivery Helper (If email gateway experiences delays) */}
-              <div className="pt-1 text-center">
-                {autoFilledNotice ? (
-                  <div className="inline-flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200 font-semibold animate-in fade-in">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Active verification code loaded! Click below to confirm.</span>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleFetchInstantCode}
-                    disabled={fetchingCode}
-                    className="inline-flex items-center gap-1.5 text-xs text-purple-700 hover:text-purple-900 font-semibold cursor-pointer bg-purple-50 hover:bg-purple-100/80 px-3.5 py-1.5 rounded-full border border-purple-200 transition-all shadow-2xs"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-                    <span>{fetchingCode ? 'Fetching active code...' : 'Email delayed? Click to fetch code instantly'}</span>
-                  </button>
-                )}
-              </div>
+              <p className="pt-1 text-center text-xs text-slate-500">
+                Can't find it? Check your spam folder, or use Resend Code. Codes are only ever sent to your email.
+              </p>
 
               {/* Confirm / Verify Button */}
               <button

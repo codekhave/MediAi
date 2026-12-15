@@ -15,16 +15,15 @@ class MedicalDocumentSerializer(serializers.ModelSerializer):
             'file', 'cloudinary_url', 'document_url', 'file_name', 'file_size', 'uploaded_at'
         ]
         read_only_fields = ['id', 'patient', 'uploaded_at', 'document_url']
+        extra_kwargs = {'file': {'write_only': True}}   # never expose the raw storage path
 
     def get_document_url(self, obj):
         if obj.cloudinary_url:
             return obj.cloudinary_url
         if obj.file:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.file.url)
-            return obj.file.url
-        return ''
+            from apps.users.files import signed_url
+            return signed_url(self.context.get('request'), 'document', obj.id)
+        return None
 
     def get_file_name(self, obj):
         if obj.file:

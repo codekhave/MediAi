@@ -84,8 +84,9 @@ class DoctorProfileSerializer(serializers.ModelSerializer):
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8)
-    role = serializers.ChoiceField(choices=User.ROLE_CHOICES, default='patient')
-    # Optional fields for Doctor registration
+    # Only patients and doctors sign up. Staff accounts are made by an existing admin (manage.py createsuperuser).
+    role = serializers.ChoiceField(choices=(('patient', 'Patient'), ('doctor', 'Doctor')), default='patient')
+    # Doctor registration: the MDCN registration (folio) number is required and checked by staff before approval
     licence_number = serializers.CharField(required=False, write_only=True, allow_blank=True)
     specialization_id = serializers.CharField(required=False, write_only=True, allow_blank=True, allow_null=True)
 
@@ -96,6 +97,12 @@ class RegisterSerializer(serializers.ModelSerializer):
             return uuid.UUID(str(value).strip())
         except (ValueError, AttributeError):
             raise serializers.ValidationError("Must be a valid UUID.")
+
+    def validate(self, data):
+        if data.get('role') == 'doctor' and not str(data.get('licence_number') or '').strip():
+            raise serializers.ValidationError({'licence_number': 'Your MDCN registration (folio) number is required. '
+                                                                 'Staff check it on the MDCN register before you can see patients.'})
+        return data
 
     class Meta:
         model = User
@@ -117,9 +124,10 @@ class RegisterSerializer(serializers.ModelSerializer):
                 spec = Specialization.objects.filter(id=specialization_id).first()
             DoctorProfile.objects.create(
                 user=user, 
-                licence_number=licence_number or f"LIC-{uuid.uuid4().hex[:8].upper()}",
+                licence_number=licence_number.strip(),
                 specialization=spec,
-                is_approved=True
+                is_approved=False,   # staff verify the MDCN number first
+                is_verified=False
             )
 
         # Dispatch 6-digit verification OTP
@@ -130,9 +138,11 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class VerifyOTPSerializer(serializers.Serializer):
+    """Email verification at sign-up. A password-reset code can only reset a password (ResetPasswordOTPSerializer);
+    it never logs anyone in."""
     email = serializers.EmailField()
     otp = serializers.CharField(max_length=6, min_length=6)
-    purpose = serializers.ChoiceField(choices=EmailVerificationOTP.PURPOSE_CHOICES, default='registration')
+    purpose = serializers.ChoiceField(choices=(('registration', 'Account Registration'),), default='registration')
 
     def validate(self, data):
         email = data.get('email', '').strip()
@@ -229,14 +239,12 @@ class ForgotPasswordSerializer(serializers.Serializer):
         email = data.get('email', '').strip()
         user = User.objects.filter(email__iexact=email).first()
         if not user:
-            raise serializers.ValidationError({'email': 'No registered account found with this email address.'})
+            # Same answer whether or not the account exists, so this can't be used to find out who is a patient.
+            return {'message': f'If an account exists for {email}, a reset code has been sent to it.', 'email': email}
 
         from .utils import generate_and_send_otp
-        _, otp_code = generate_and_send_otp(user, purpose='password_reset')
-        return {
-            'message': f'A password reset authorization code has been dispatched to {user.email}.',
-            'email': user.email
-        }
+        generate_and_send_otp(user, purpose='password_reset')
+        return {'message': f'If an account exists for {email}, a reset code has been sent to it.', 'email': email}
 
 
 class ResetPasswordOTPSerializer(serializers.Serializer):

@@ -4,18 +4,22 @@ from rest_framework.views import APIView
 from .models import EmergencyRequest
 from .serializers import EmergencyRequestSerializer
 from apps.users.models import DoctorProfile
+from apps.users.access import is_staff
+
+
+def _emergencies_for(user):
+    if is_staff(user):
+        return EmergencyRequest.objects.all()
+    if user.role == 'doctor':
+        return EmergencyRequest.objects.filter(assigned_doctor__user=user)
+    return EmergencyRequest.objects.filter(patient=user)
 
 class EmergencyRequestCreateListView(generics.ListCreateAPIView):
     serializer_class = EmergencyRequestSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        user = self.request.user
-        if user.role == 'patient':
-            return EmergencyRequest.objects.filter(patient=user)
-        elif user.role == 'doctor':
-            return EmergencyRequest.objects.filter(assigned_doctor__user=user)
-        return EmergencyRequest.objects.all()
+        return _emergencies_for(self.request.user)
 
     def perform_create(self, serializer):
         # Auto assign emergency-duty doctor if available
@@ -34,4 +38,4 @@ class EmergencyRequestDetailView(generics.RetrieveUpdateAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return EmergencyRequest.objects.all()
+        return _emergencies_for(self.request.user)   # was: every emergency, to anyone logged in

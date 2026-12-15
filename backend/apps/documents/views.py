@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser
 from .models import MedicalDocument
 from .serializers import MedicalDocumentSerializer
+from apps.users.access import is_staff, patients_of
 
 class MedicalDocumentListCreateView(generics.ListCreateAPIView):
     serializer_class = MedicalDocumentSerializer
@@ -11,11 +12,11 @@ class MedicalDocumentListCreateView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        if user.role == 'patient':
-            return MedicalDocument.objects.filter(patient=user)
-        elif user.role == 'doctor' or user.role == 'admin':
+        if is_staff(user):
             return MedicalDocument.objects.all()
-        return MedicalDocument.objects.none()
+        if user.role == 'doctor':     # only the patients they treat
+            return MedicalDocument.objects.filter(patient__in=patients_of(user))
+        return MedicalDocument.objects.filter(patient=user)
 
     def perform_create(self, serializer):
         title = self.request.data.get('title', '').strip()
@@ -37,6 +38,17 @@ class MedicalDocumentDetailView(generics.RetrieveDestroyAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        if user.role in ['doctor', 'admin']:
+        if is_staff(user):
             return MedicalDocument.objects.all()
+        if user.role == 'doctor':
+            return MedicalDocument.objects.filter(patient__in=patients_of(user))
         return MedicalDocument.objects.filter(patient=user)
+
+    def perform_destroy(self, instance):
+        # A record belongs to the patient: only they (or staff) may delete it. A doctor can read, never delete.
+        if instance.patient_id != self.request.user.id and not is_staff(self.request.user):
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('Only the patient can delete their own records.')
+        if instance.file:
+            instance.file.delete(save=False)
+        instance.delete()

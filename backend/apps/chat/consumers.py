@@ -8,6 +8,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         self.room_name = self.scope['url_route']['kwargs']['room_name']
         self.room_group_name = f'chat_{self.room_name}'
+        self.user = self.scope.get('user')
+        # Only the patient and doctor in this consultation may listen or speak.
+        if not (self.user and self.user.is_authenticated and await self.allowed()):
+            await self.close(code=4403)
+            return
 
         await self.channel_layer.group_add(
             self.room_group_name,
@@ -23,11 +28,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def receive(self, text_data):
         data = json.loads(text_data)
-        message_content = data.get('message', '')
-        sender_id = data.get('sender_id')
+        message_content = str(data.get('message', ''))[:5000]
 
-        if message_content and sender_id:
-            saved_msg = await self.save_message(sender_id, message_content)
+        if message_content:
+            # The sender is whoever is signed in on this socket; a sender_id sent by the browser is ignored.
+            saved_msg = await self.save_message(self.user.id, message_content)
             await self.channel_layer.group_send(
                 self.room_group_name,
                 {
@@ -38,6 +43,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def chat_message(self, event):
         await self.send(text_data=json.dumps(event['message']))
+
+    @database_sync_to_async
+    def allowed(self):
+        conv = Conversation.objects.filter(id=self.room_name).select_related('doctor').first()
+        return conv is not None and self.user.id in (conv.patient_id, conv.doctor.user_id)
 
     @database_sync_to_async
     def save_message(self, sender_id, content):
