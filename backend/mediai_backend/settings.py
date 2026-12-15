@@ -152,7 +152,8 @@ SIMPLE_JWT = {
 }
 
 # Only the app's own front ends may call the API (comma-separated full origins).
-CORS_ALLOWED_ORIGINS = _env_list('CORS_ALLOWED_ORIGINS', 'http://localhost:3000,http://localhost:5173' if DEBUG else '')
+CORS_ALLOWED_ORIGINS = _env_list('CORS_ALLOWED_ORIGINS', 'http://localhost:3000,http://localhost:5173' if DEBUG
+                                 else 'https://medi-ai-delta-virid.vercel.app')
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 CORS_ALLOW_CREDENTIALS = True
 
