@@ -70,7 +70,7 @@ export default function AdminDashboard() {
       <div className="max-w-7xl mx-auto space-y-8">
         
         {/* Admin Header */}
-        <div className="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 rounded-3xl p-8 text-white shadow-xl flex items-center justify-between border border-purple-800/40">
+        <div className="bg-indigo-900 rounded-3xl p-8 text-white shadow-xl flex items-center justify-between border border-purple-800/40">
           <div className="space-y-2">
             <span className="bg-purple-800/80 text-purple-200 text-xs font-bold px-3 py-1 rounded-full border border-purple-600/40">
               Platform Administration & Governance

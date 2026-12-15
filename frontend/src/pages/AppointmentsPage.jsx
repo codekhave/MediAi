@@ -158,7 +158,7 @@ export default function AppointmentsPage() {
                   {(app.status === 'confirmed' || app.status === 'completed') && (
                     <button
                       onClick={() => navigate(`/room/${app.id}`)}
-                      className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs rounded-xl shadow-md shadow-purple-200 flex items-center gap-1.5"
+                      className="px-4 py-2.5 bg-purple-600 text-white font-bold text-xs rounded-xl shadow-md shadow-purple-200 flex items-center gap-1.5"
                     >
                       <Video className="w-4 h-4" />
                       Launch Video Consultation

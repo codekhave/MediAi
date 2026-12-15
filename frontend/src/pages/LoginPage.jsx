@@ -156,28 +156,23 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50/20 to-indigo-50/20 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       
       {/* Brand Header */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
-        <Link to="/" className="inline-flex items-center gap-2.5 group">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25 flex items-center justify-center group-hover:scale-105 transition-transform">
-            <Activity className="w-7 h-7" />
-          </div>
-          <span className="text-2xl font-black text-slate-900 tracking-tight">
-            Vigil
-          </span>
+        <Link to="/" className="inline-flex flex-col items-center gap-1 no-underline">
+          <span className="bc-label seal">Vigil · by Bright Capital</span>
         </Link>
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Sign In to Clinical Portal
+        <h2 className="bc-serif text-[2.2rem] sm:text-[2.6rem] text-slate-900">
+          Sign in to Vigil
         </h2>
-        <p className="text-sm text-slate-600">Access your role-separated telehealth workspace</p>
+        <p className="text-sm text-slate-600">Patients, doctors and the Vigil team all sign in here.</p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <div className="bg-white py-8 px-6 shadow-xl shadow-purple-900/5 rounded-3xl border border-purple-100 sm:px-10 relative overflow-hidden">
+        <div className="bg-white py-8 px-6 rounded-lg border border-[color:var(--line)] sm:px-10 relative overflow-hidden">
           
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-purple-600 to-indigo-600" />
+          
 
           {/* Success Banner */}
           {successMessage && (
@@ -249,7 +244,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold rounded-2xl shadow-lg shadow-purple-500/25 transition-all hover:shadow-purple-500/35 disabled:opacity-50 text-sm flex items-center justify-center gap-2 mt-2 cursor-pointer"
+              className="w-full py-3 px-4 bg-slate-900 hover:bg-purple-600 text-white font-bold rounded-2xl transition-all hover:shadow-purple-500/35 disabled:opacity-50 text-sm flex items-center justify-center gap-2 mt-2 cursor-pointer"
             >
               {loading ? (
                 <div className="flex items-center gap-2">
@@ -272,10 +267,6 @@ export default function LoginPage() {
             <span className="flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
               NDPA 2023 Privacy
-            </span>
-            <span className="flex items-center gap-1">
-              <Lock className="w-3.5 h-3.5 text-indigo-600" />
-              256-Bit SSL/TLS
             </span>
           </div>
 

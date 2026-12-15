@@ -134,7 +134,7 @@ export default function PatientDashboard() {
       <div className="max-w-7xl mx-auto space-y-8">
         
         {/* Patient Welcome Banner */}
-        <div className="bg-gradient-to-r from-purple-900 via-purple-800 to-indigo-900 rounded-3xl p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="bg-indigo-900 rounded-3xl p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2">
             <span className="bg-purple-700/60 text-purple-200 text-xs font-bold px-3 py-1 rounded-full border border-purple-500/30">
               Patient Portal

@@ -38,6 +38,40 @@
   --color-fuchsia-800: #1D453B;
   --color-fuchsia-900: #16352E;
   --color-fuchsia-950: #0C1F1A;
+  /* Slate becomes the house ink and paper, so every grey on every page is warm like the Bright Capital site */
+  --color-slate-50: #F4EFE6;
+  --color-slate-100: #EAE2D3;
+  --color-slate-200: #DCD3C2;
+  --color-slate-300: #C3B9A6;
+  --color-slate-400: #948B7D;
+  --color-slate-500: #6E685F;
+  --color-slate-600: #514C45;
+  --color-slate-700: #3A3833;
+  --color-slate-800: #2A2926;
+  --color-slate-900: #1C1C1E;
+  --color-slate-950: #121213;
+  --color-white: #FBF8F2;
+  --color-rose-50: #F8ECEA;
+  --color-rose-100: #F0D3CF;
+  --color-rose-200: #E2ADA7;
+  --color-rose-300: #CF8279;
+  --color-rose-400: #BB5A50;
+  --color-rose-500: #AA3E36;
+  --color-rose-600: #9E2B25;
+  --color-rose-700: #84231E;
+  --color-rose-800: #6A1C18;
+  --color-rose-900: #4F1512;
+  --color-rose-950: #300C0A;
+  /* The house is flat: small corners, hairlines, no glow */
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
+  --shadow-sm: none;
+  --shadow-md: 0 1px 0 rgba(28,28,30,.06);
+  --shadow-lg: 0 1px 0 rgba(28,28,30,.08);
+  --shadow-xl: 0 1px 0 rgba(28,28,30,.08);
+  --shadow-2xl: 0 1px 0 rgba(28,28,30,.08);
   --color-indigo-50: #F1F0F6;
   --color-indigo-100: #E1DEEC;
   --color-indigo-200: #C4BEDA;
@@ -60,10 +94,10 @@
     --primary-hover: #25574A;
     --primary-light: #EEF5F2;
     --primary-border: #AFD1C3;
-    --bg-main: #FBF8F2;
-    --card-bg: #ffffff;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
+    --bg-main: #F4EFE6;
+    --card-bg: #FBF8F2;
+    --text-primary: #1C1C1E;
+    --text-secondary: #3A3833;
   }
 }
 
@@ -81,34 +115,55 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--paper);
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #C3B9A6;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #948B7D;
 }
 
 /* Glassmorphism utility */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
 }
 
 .purple-gradient-bg {
-  background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%);
+  background: var(--night);
 }
 
 .purple-gradient-text {
-  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--jade);
 }
 
 /* Brand wordmark and page titles in the house serif */
 .brand-serif { font-family: var(--font-serif); letter-spacing: -0.01em; }
-h1 { font-family: var(--font-serif); }
+h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -0.005em; }
+
+/* ---------- The Bright Capital house kit (same tokens as brightcapital.ai) ---------- */
+@layer components {
+:root { --paper: #F4EFE6; --paper-2: #FBF8F2; --paper-3: #EAE2D3; --ink: #1C1C1E; --ink-2: #3A3833; --muted: #6E685F;
+  --line: rgba(28,28,30,.13); --night: #11122A; --seal: #9E2B25; --jade: #2F6B5A; --lamp: #B98E3E;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+.bc-wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding-left: clamp(20px, 4vw, 56px); padding-right: clamp(20px, 4vw, 56px); }
+.bc-label { font: 500 11.5px/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.bc-label.seal { color: var(--seal); } .bc-label.jade { color: var(--jade); }
+.bc-btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 6px; font: 600 14.5px/1 Inter, sans-serif;
+  text-decoration: none; border: 1px solid transparent; transition: background .2s, color .2s, border-color .2s; cursor: pointer; }
+.bc-btn .a { transition: transform .2s; } .bc-btn:hover .a { transform: translateX(3px); }
+.bc-btn-ink { background: var(--ink); color: var(--paper); } .bc-btn-ink:hover { background: var(--jade); }
+.bc-btn-line { border-color: var(--line); color: var(--ink); background: var(--paper-2); } .bc-btn-line:hover { border-color: var(--ink); }
+.bc-btn-seal { background: var(--seal); color: var(--paper); } .bc-btn-seal:hover { background: #84231E; }
+.bc-rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
+.bc-serif { font-family: var(--font-serif); font-weight: 600; line-height: 1.08; text-wrap: balance; }
+.bc-hall { border-left: 1px solid var(--line); padding: 28px clamp(18px, 2.4vw, 32px) 32px; display: grid; gap: 14px; align-content: start; }
+.bc-hall:first-child { border-left: 0; }
+@media (max-width: 860px) { .bc-hall { border-left: 0; border-top: 1px solid var(--line); } .bc-hall:first-child { border-top: 0; } }
+.bc-num { font: 500 12px/1 var(--mono); color: var(--muted); letter-spacing: .1em; }
+.bc-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 8px; }
+:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+}

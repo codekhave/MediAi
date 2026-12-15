@@ -96,7 +96,7 @@ export default function DoctorDashboard() {
       <div className="max-w-7xl mx-auto space-y-8">
         
         {/* Doctor Header Banner */}
-        <div className="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 rounded-3xl p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-purple-800/40">
+        <div className="bg-indigo-900 rounded-3xl p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-purple-800/40">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <span className="bg-purple-800/70 text-purple-200 text-xs font-bold px-3 py-1 rounded-full border border-purple-600/30">

@@ -147,11 +147,11 @@ export default function AIAssessmentPage() {
                      result?.supportive_actions_while_waiting?.what_to_avoid || []
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50/30 to-indigo-50/20 py-12 px-4 sm:px-6 lg:px-8 text-slate-900 flex flex-col justify-center">
+    <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 text-slate-900 flex flex-col justify-center">
       
       {/* Brand & Title Header */}
       <div className="max-w-3xl mx-auto text-center space-y-3 mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25 flex items-center justify-center mx-auto transition-transform hover:scale-105">
+        <div className="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center mx-auto transition-transform hover:scale-105">
           <Activity className="w-6 h-6" />
         </div>
         
@@ -170,10 +170,10 @@ export default function AIAssessmentPage() {
 
       {/* Floating Boxed Card Container */}
       <div className="max-w-3xl w-full mx-auto">
-        <div className="bg-white py-8 px-6 sm:px-10 shadow-xl shadow-purple-900/5 rounded-3xl border border-purple-100 relative overflow-hidden">
+        <div className="bg-white py-8 px-6 sm:px-10 rounded-3xl border border-purple-100 relative overflow-hidden">
           
           {/* Top Gradient Accent Glow */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-purple-600 via-indigo-600 to-emerald-500" />
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-purple-600" />
 
           {/* Stepper Progress Bar */}
           <div className="flex items-center justify-center gap-2 sm:gap-4 pb-6 mb-6 border-b border-slate-100">
@@ -213,7 +213,7 @@ export default function AIAssessmentPage() {
             <div className={`flex items-center gap-2 text-xs font-bold transition-colors ${step === 3 ? 'text-purple-700' : 'text-slate-400'}`}>
               <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold transition-all ${
                 step === 3 
-                  ? 'bg-purple-600 text-white shadow-md shadow-purple-500/20' 
+                  ? 'bg-purple-600 text-white' 
                   : 'bg-slate-100 text-slate-400'
               }`}>
                 3
@@ -291,7 +291,7 @@ export default function AIAssessmentPage() {
               <button
                 onClick={handleFetchQuestions}
                 disabled={loading || selectedSymptoms.length === 0}
-                className="w-full py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-lg shadow-purple-500/25 hover:shadow-purple-500/35 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full py-4 bg-slate-900 hover:bg-purple-600 text-white font-bold text-xs sm:text-sm rounded-2xl hover:shadow-purple-500/35 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {loading ? (
                   <>
@@ -348,7 +348,7 @@ export default function AIAssessmentPage() {
                   type="button"
                   onClick={handleRunAssessment}
                   disabled={loading}
-                  className="flex-1 py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold rounded-2xl text-xs sm:text-sm shadow-lg shadow-purple-500/25 hover:shadow-purple-500/35 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  className="flex-1 py-3.5 bg-slate-900 hover:bg-purple-600 text-white font-bold rounded-2xl text-xs sm:text-sm hover:shadow-purple-500/35 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   {loading ? (
                     <>
@@ -575,7 +575,7 @@ export default function AIAssessmentPage() {
                         <button
                           type="button"
                           onClick={() => navigate(`/doctors?doctor=${doc.id}`)}
-                          className="px-3 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm shrink-0 transition-all cursor-pointer"
+                          className="px-3 py-1.5 bg-slate-900 hover:bg-purple-600 text-white text-xs font-bold rounded-lg shadow-sm shrink-0 transition-all cursor-pointer"
                         >
                           Book Now
                         </button>

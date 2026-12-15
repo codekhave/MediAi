@@ -34,11 +34,11 @@ export default function EmergencyPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-rose-50/30 to-purple-50/20 py-12 px-4 sm:px-6 lg:px-8 text-slate-900 flex flex-col justify-center">
+    <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 text-slate-900 flex flex-col justify-center">
       
       {/* Brand & Header Section */}
       <div className="max-w-2xl mx-auto text-center space-y-3 mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-600 to-red-600 text-white shadow-lg shadow-rose-500/25 flex items-center justify-center mx-auto transition-transform hover:scale-105">
+        <div className="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center mx-auto transition-transform hover:scale-105">
           <ShieldAlert className="w-6 h-6" />
         </div>
         
@@ -57,10 +57,10 @@ export default function EmergencyPage() {
 
       {/* Floating Boxed Card Container */}
       <div className="max-w-2xl w-full mx-auto">
-        <div className="bg-white py-8 px-6 sm:px-10 shadow-xl shadow-rose-900/5 rounded-3xl border border-rose-100 relative overflow-hidden">
+        <div className="bg-white py-8 px-6 sm:px-10 rounded-3xl border border-rose-100 relative overflow-hidden">
           
           {/* Top Accent Glow Bar */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-rose-600 via-amber-500 to-purple-600" />
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-rose-600" />
 
           {/* Immediate 112 Call Banner */}
           <div className="mb-6 bg-rose-50/80 border border-rose-200 p-4 rounded-2xl flex items-center justify-between gap-3 text-rose-950">
@@ -156,7 +156,7 @@ export default function EmergencyPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-4 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-lg shadow-rose-500/25 hover:shadow-rose-500/35 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full py-4 bg-rose-600 hover:opacity-90 text-white font-bold text-xs sm:text-sm rounded-2xl hover:shadow-rose-500/35 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -173,7 +173,7 @@ export default function EmergencyPage() {
             </form>
           ) : (
             <div className="space-y-6 text-center">
-              <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto shadow-md shadow-emerald-500/10">
+              <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               
