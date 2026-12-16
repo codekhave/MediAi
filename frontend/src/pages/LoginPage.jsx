@@ -176,7 +176,7 @@ export default function LoginPage() {
 
           {/* Success Banner */}
           {successMessage && (
-            <div className="mb-5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold p-3.5 rounded-2xl flex items-center gap-2">
+            <div className="mb-5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold p-3.5 rounded-lg flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>{successMessage}</span>
             </div>
@@ -184,7 +184,7 @@ export default function LoginPage() {
 
           {/* Error Banner */}
           {error && (
-            <div className="mb-5 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-3.5 rounded-2xl flex items-center gap-2">
+            <div className="mb-5 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-3.5 rounded-lg flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
               <span>{error}</span>
             </div>
@@ -244,7 +244,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 bg-slate-900 hover:bg-purple-600 text-white font-bold rounded-2xl transition-all hover:shadow-purple-500/35 disabled:opacity-50 text-sm flex items-center justify-center gap-2 mt-2 cursor-pointer"
+              className="w-full py-3 px-4 bg-slate-900 hover:bg-purple-600 text-white font-bold rounded-lg transition-all hover:shadow-purple-500/35 disabled:opacity-50 text-sm flex items-center justify-center gap-2 mt-2 cursor-pointer"
             >
               {loading ? (
                 <div className="flex items-center gap-2">
@@ -262,13 +262,6 @@ export default function LoginPage() {
 
           <BrightIDButton />
 
-          {/* Bottom Security Disclaimers */}
-          <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-3 text-[11px] font-semibold text-slate-400">
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              NDPA 2023 Privacy
-            </span>
-          </div>
 
           <div className="mt-4 text-center text-xs text-slate-600">
             Don't have an account?{' '}
@@ -284,8 +277,8 @@ export default function LoginPage() {
       {/* UNVERIFIED EMAIL OTP MODAL */}
       {/* ========================================================================= */}
       {showVerifyModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-purple-100 relative text-center">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg p-6 sm:p-8 max-w-md w-full border border-purple-100 relative text-center">
             <button
               onClick={() => setShowVerifyModal(false)}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-slate-100"
@@ -293,7 +286,7 @@ export default function LoginPage() {
               <X className="w-5 h-5" />
             </button>
 
-            <div className="w-14 h-14 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mx-auto mb-3">
+            <div className="w-14 h-14 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center mx-auto mb-3">
               <Mail className="w-7 h-7" />
             </div>
 
@@ -341,8 +334,8 @@ export default function LoginPage() {
       {/* FORGOT PASSWORD OTP MODAL */}
       {/* ========================================================================= */}
       {showForgotModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-purple-100 relative">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg p-6 sm:p-8 max-w-md w-full border border-purple-100 relative">
             <button
               onClick={() => {
                 setShowForgotModal(false)
@@ -353,7 +346,7 @@ export default function LoginPage() {
               <X className="w-5 h-5" />
             </button>
 
-            <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3">
+            <div className="w-12 h-12 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3">
               <KeyRound className="w-6 h-6" />
             </div>
 
@@ -362,8 +355,8 @@ export default function LoginPage() {
             </h3>
             <p className="text-xs text-slate-600 mt-1 mb-4">
               {forgotStep === 1 
-                ? 'Enter your registered email address and we will dispatch a 6-digit authorization code.'
-                : `Enter the 6-digit authorization code dispatched to ${forgotEmail} along with your new password.`}
+                ? 'Enter your registered email address and we will email you a 6-digit code.'
+                : `Enter the 6-digit code we emailed to ${forgotEmail} along with your new password.`}
             </p>
 
             {forgotError && (

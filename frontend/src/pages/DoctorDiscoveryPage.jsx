@@ -2,10 +2,8 @@ import { naira } from '../utils/money'
 import React, { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import api from '../services/api'
-import { 
-  Stethoscope, Search, Star, Calendar, Clock, 
-  Hospital, CheckCircle2, ShieldCheck, X, ArrowRight 
-} from 'lucide-react'
+import { Search, X } from 'lucide-react'
+import { Page, PageHead, Empty, inputClass } from '../components/House'
 
 export default function DoctorDiscoveryPage() {
   const [searchParams] = useSearchParams()
@@ -82,236 +80,107 @@ export default function DoctorDiscoveryPage() {
         reason: bookingData.reason || 'General Telehealth Consultation',
         appointment_type: bookingData.appointment_type,
       })
-      setBookingSuccess('Appointment requested successfully! Redirecting to appointments...')
+      setBookingSuccess('Requested. The doctor will confirm it; you’ll see it under Appointments.')
       setTimeout(() => {
         setBookingDoctor(null)
         setBookingSuccess('')
       }, 2000)
     } catch (err) {
-      setBookingError(err.response?.data?.date?.[0] || err.response?.data?.doctor?.[0] || 'Booking failed. Please select a future date.')
+      setBookingError(err.response?.data?.date?.[0] || err.response?.data?.doctor?.[0] || 'That booking didn’t go through. Please pick a future date and try again.')
     } finally {
       setSubmitting(false)
     }
   }
 
+  const chip = (on) => `px-3 py-1.5 rounded-md border text-[13px] cursor-pointer ${on ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-300 text-slate-700 hover:border-slate-900'}`
+
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-8">
-        
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">
-            <Stethoscope className="w-4 h-4" />
-            Verified Medical Practitioner Directory
-          </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
-            Find & Book Top Doctors
-          </h1>
-          <p className="text-slate-600 text-sm">
-            All listed specialists undergo credential verification by platform administrators.
-          </p>
+    <Page>
+      <PageHead label="Doctors" title="See a doctor we have checked."
+        lede="Every doctor here registered with their MDCN number, and we approved them before they could appear." />
+
+      <div className="space-y-4">
+        <label className="relative block max-w-xl">
+          <span className="sr-only">Search doctors</span>
+          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-3.5" aria-hidden="true" />
+          <input type="text" placeholder="Name, speciality or hospital" value={search} onChange={(e) => setSearch(e.target.value)} className={`${inputClass} pl-9`} />
+        </label>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Speciality">
+          <button onClick={() => setSelectedSpec('')} aria-pressed={selectedSpec === ''} className={chip(selectedSpec === '')}>All</button>
+          {specializations.map((spec) => (
+            <button key={spec.id} onClick={() => setSelectedSpec(spec.id)} aria-pressed={selectedSpec === spec.id} className={chip(selectedSpec === spec.id)}>{spec.name}</button>
+          ))}
         </div>
-
-        {/* Search & Specialization Filters */}
-        <div className="bg-white p-6 rounded-3xl border border-purple-100 shadow-md space-y-4">
-          <div className="relative">
-            <Search className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
-            <input
-              type="text"
-              placeholder="Search by doctor name, specialization, or hospital..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:ring-2 focus:ring-purple-600 focus:outline-none"
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-2 pt-2">
-            <button
-              onClick={() => setSelectedSpec('')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
-                selectedSpec === '' ? 'bg-purple-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              All Specializations
-            </button>
-            {specializations.map((spec) => (
-              <button
-                key={spec.id}
-                onClick={() => setSelectedSpec(spec.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
-                  selectedSpec === spec.id ? 'bg-purple-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                {spec.name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Doctor Grid */}
-        {loading ? (
-          <div className="text-center py-12 text-slate-500 text-sm">Loading verified doctors...</div>
-        ) : doctors.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-3xl border border-slate-200 text-slate-500 text-sm">
-            No approved doctors found matching search criteria.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {doctors.map((doc) => (
-              <div key={doc.id} className="bg-white rounded-3xl border border-purple-100 shadow-md p-6 flex flex-col justify-between hover:shadow-lg transition-all space-y-4">
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={doc.user?.avatar || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150'}
-                        alt={doc.user?.full_name}
-                        className="w-14 h-14 rounded-2xl object-cover border-2 border-purple-200 shadow-sm"
-                      />
-                      <div>
-                        <h3 className="font-extrabold text-slate-900 text-base flex items-center gap-1">
-                          Dr. {doc.user?.first_name} {doc.user?.last_name}
-                          <ShieldCheck className="w-4 h-4 text-purple-600" />
-                        </h3>
-                        <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">
-                          {doc.specialization_detail?.name || 'General Practitioner'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                    {doc.bio || `${doc.years_of_experience} years of clinical experience.`}
-                  </p>
-
-                  <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-100">
-                    <div className="flex items-center gap-1 text-slate-500">
-                      <Hospital className="w-3.5 h-3.5 text-purple-600" />
-                      <span className="truncate">{doc.hospital_affiliation || 'General Clinic'}</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-amber-600 font-bold">
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                      <span>{doc.rating} ({doc.total_reviews})</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block">Consultation Fee</span>
-                    <span className="text-lg font-extrabold text-slate-900">{naira(doc.consultation_fee)}</span>
-                  </div>
-                  <button
-                    onClick={() => setBookingDoctor(doc)}
-                    className="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-sm shadow-purple-200 transition-all"
-                  >
-                    Book Consultation
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Booking Modal */}
-        {bookingDoctor && (
-          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 relative">
-              <button
-                onClick={() => setBookingDoctor(null)}
-                className="absolute right-4 top-4 p-1.5 rounded-full text-slate-400 hover:bg-slate-100"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              <div>
-                <h3 className="text-lg font-extrabold text-slate-900">
-                  Book Appointment
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Dr. {bookingDoctor.user?.first_name} {bookingDoctor.user?.last_name} ({bookingDoctor.specialization_detail?.name})
-                </p>
-              </div>
-
-              {bookingSuccess && (
-                <div className="bg-emerald-50 text-emerald-800 text-xs font-bold p-3 rounded-xl border border-emerald-200">
-                  {bookingSuccess}
-                </div>
-              )}
-
-              {bookingError && (
-                <div className="bg-rose-50 text-rose-800 text-xs font-bold p-3 rounded-xl border border-rose-200">
-                  {bookingError}
-                </div>
-              )}
-
-              <form onSubmit={handleBookAppointment} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Select Date
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={bookingData.date}
-                    onChange={(e) => setBookingData({ ...bookingData, date: e.target.value })}
-                    className="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-600 focus:outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Start Time</label>
-                    <input
-                      type="time"
-                      required
-                      value={bookingData.start_time}
-                      onChange={(e) => setBookingData({ ...bookingData, start_time: e.target.value })}
-                      className="w-full p-2 border border-slate-200 rounded-xl text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">End Time</label>
-                    <input
-                      type="time"
-                      required
-                      value={bookingData.end_time}
-                      onChange={(e) => setBookingData({ ...bookingData, end_time: e.target.value })}
-                      className="w-full p-2 border border-slate-200 rounded-xl text-sm"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Reason for Visit</label>
-                  <textarea
-                    rows={2}
-                    required
-                    value={bookingData.reason}
-                    onChange={(e) => setBookingData({ ...bookingData, reason: e.target.value })}
-                    placeholder="Describe main reason for consultation..."
-                    className="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-600 focus:outline-none"
-                  />
-                </div>
-
-                <div className="pt-2 flex items-center justify-between border-t border-slate-100">
-                  <div className="text-xs">
-                    <span className="text-slate-400 block font-bold">Total Fee</span>
-                    <span className="text-base font-extrabold text-purple-700">{naira(bookingDoctor.consultation_fee)}</span>
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-md disabled:opacity-50"
-                  >
-                    {submitting ? 'Booking...' : 'Confirm Request'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-
       </div>
-    </div>
+
+      {loading ? (
+        <Empty>Loading doctors…</Empty>
+      ) : doctors.length === 0 ? (
+        <div className="bc-card"><Empty>No approved doctors match that yet. We list a doctor only after checking their MDCN registration.</Empty></div>
+      ) : (
+        <div className="grid gap-0 md:grid-cols-2 lg:grid-cols-3 border-t border-[color:var(--line)]">
+          {doctors.map((doc) => (
+            <article key={doc.id} className="bc-hall !border-b border-[color:var(--line)] flex flex-col">
+              <div className="flex items-center gap-3">
+                {doc.user?.avatar
+                  ? <img src={doc.user.avatar} alt="" className="w-12 h-12 rounded-full object-cover border border-slate-300" />
+                  : <span className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center font-serif text-[1.3rem] font-semibold" aria-hidden="true">{(doc.user?.first_name || 'D')[0]}</span>}
+                <div>
+                  <h2 className="bc-serif text-[1.4rem]">Dr. {doc.user?.first_name} {doc.user?.last_name}</h2>
+                  <p className="bc-label !text-[10px]">{doc.specialization_detail?.name || 'General practice'}</p>
+                </div>
+              </div>
+              <p className="text-[14px] text-slate-700 leading-relaxed line-clamp-3">{doc.bio || `${doc.years_of_experience} years in practice.`}</p>
+              <p className="text-[13px] text-slate-500">
+                {doc.hospital_affiliation || 'Independent practice'} · {doc.total_reviews > 0 ? `${Number(doc.rating).toFixed(1)} from ${doc.total_reviews} reviews` : 'No reviews yet'}
+              </p>
+              <div className="flex items-center justify-between gap-3 pt-2 mt-auto">
+                <span className="text-[15px] font-semibold">{naira(doc.consultation_fee)}</span>
+                <button onClick={() => setBookingDoctor(doc)} className="bc-btn bc-btn-ink !py-2.5 !px-4 !text-[13.5px]">Book</button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {bookingDoctor && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="book-title">
+          <div className="bc-card max-w-md w-full p-6 space-y-5 relative">
+            <button onClick={() => setBookingDoctor(null)} aria-label="Close" className="absolute right-3 top-3 p-1.5 rounded-md text-slate-500 hover:text-slate-900"><X className="w-5 h-5" /></button>
+            <div className="space-y-1">
+              <p className="bc-label">Book an appointment</p>
+              <h2 id="book-title" className="bc-serif text-[1.6rem]">Dr. {bookingDoctor.user?.first_name} {bookingDoctor.user?.last_name}</h2>
+              <p className="text-[13px] text-slate-500">{bookingDoctor.specialization_detail?.name}</p>
+            </div>
+            {bookingSuccess && <p role="status" className="text-[14px] bg-purple-50 border border-purple-200 text-purple-900 rounded-md px-3 py-2">{bookingSuccess}</p>}
+            {bookingError && <p role="alert" className="text-[14px] bg-rose-50 border border-rose-200 text-rose-800 rounded-md px-3 py-2">{bookingError}</p>}
+            <form onSubmit={handleBookAppointment} className="space-y-4">
+              <label className="block space-y-1">
+                <span className="text-[13px] font-semibold">Day</span>
+                <input type="date" required value={bookingData.date} onChange={(e) => setBookingData({ ...bookingData, date: e.target.value })} className={inputClass} />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block space-y-1">
+                  <span className="text-[13px] font-semibold">From</span>
+                  <input type="time" required value={bookingData.start_time} onChange={(e) => setBookingData({ ...bookingData, start_time: e.target.value })} className={inputClass} />
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-[13px] font-semibold">To</span>
+                  <input type="time" required value={bookingData.end_time} onChange={(e) => setBookingData({ ...bookingData, end_time: e.target.value })} className={inputClass} />
+                </label>
+              </div>
+              <label className="block space-y-1">
+                <span className="text-[13px] font-semibold">What is it about?</span>
+                <textarea rows={2} required value={bookingData.reason} onChange={(e) => setBookingData({ ...bookingData, reason: e.target.value })} placeholder="A sentence is enough" className={`${inputClass} resize-none`} />
+              </label>
+              <div className="flex items-center justify-between gap-3 pt-3 border-t border-[color:var(--line)]">
+                <span className="text-[13px] text-slate-500">Fee <b className="block text-[16px] text-slate-900">{naira(bookingDoctor.consultation_fee)}</b></span>
+                <button type="submit" disabled={submitting} className="bc-btn bc-btn-ink disabled:opacity-50">{submitting ? 'Sending…' : 'Request appointment'}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </Page>
   )
 }

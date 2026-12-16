@@ -61,7 +61,7 @@ function ChatImageAttachment({ src, alt, onPreview, isMe }) {
         className={`w-full max-h-64 object-cover transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0 h-0'}`}
       />
       <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-150">
-        <span className="bg-white/90 text-slate-900 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-md">
+        <span className="bg-white/90 text-slate-900 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5">
           <Eye className="w-3.5 h-3.5 text-indigo-600" /> View Full Scan
         </span>
       </div>
@@ -145,7 +145,7 @@ function ChatTriageMemoCard({ content, isMe }) {
 
   return (
     <div className="rounded-xl overflow-hidden border border-indigo-200/90 bg-white text-slate-900 shadow-sm max-w-sm sm:max-w-md">
-      <div className="bg-linear-to-r from-indigo-600 to-indigo-700 text-white px-3.5 py-2.5 flex items-center justify-between">
+      <div className="bg-indigo-600 text-white px-3.5 py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Stethoscope className="w-4 h-4 text-indigo-200" />
           <span className="text-xs font-bold tracking-wide uppercase">AI Clinical Triage Memo</span>
@@ -322,7 +322,7 @@ export default function ChatPage() {
 
   const fetchLatestAssessment = async () => {
     try {
-      const res = await api.get('/ai/assessments/')
+      const res = await api.get('/ai/history/')   // was /ai/assessments/, which doesn't exist
       if (res.data && res.data.length > 0) {
         setLatestAssessment(res.data[0])
       }
@@ -536,17 +536,20 @@ export default function ChatPage() {
     setSharingAssessment(true)
     setShowAttachMenu(false)
 
-    const contraindication = latestAssessment.what_to_do_and_not_do?.strictly_avoid?.[0] || 'Avoid NSAID painkillers'
-    const safeOption = latestAssessment.what_to_do_and_not_do?.safe_supportive_actions?.[0] || 'Paracetamol 500mg'
-
-    const memo = `📋 CLINICAL TRIAGE MEMO (Pre-Consultation Assessment)
-• Urgency Level: ${latestAssessment.severity_tier || latestAssessment.severity?.toUpperCase() || 'ROUTINE'}
-• Summary: ${latestAssessment.summary || 'Patient reported spinal pain with movement limitations.'}
-• Differential Clues: ${latestAssessment.possible_conditions?.join(', ') || 'Lumbar strain / Mechanical spine'}
-• Critical Precaution: ${contraindication}
-• Safe Supportive Bridge: ${safeOption}
-
-Doctor, please review this triage memo for our consultation.`
+    // Only what the check actually recorded. Never fill a gap with invented symptoms, conditions or medicines:
+    // this message goes to a doctor in the patient's name.
+    const a = latestAssessment
+    const named = (x) => (typeof x === 'string' ? x : x?.name || x?.condition || '')
+    const conditions = (a.possible_conditions || a.conditions || []).map(named).filter(Boolean)
+    const lines = [
+      `Level: ${a.severity_tier || a.severity || 'not recorded'}`,
+      a.summary && `Summary: ${a.summary}`,
+      (a.symptoms || []).length > 0 && `Symptoms: ${a.symptoms.map(named).filter(Boolean).join(', ')}`,
+      conditions.length > 0 && `Things to rule out (not a diagnosis): ${conditions.join(', ')}`,
+      (a.safety_notes || []).length > 0 && `Safety checks: ${a.safety_notes.join(' ')}`,
+      a.created_at && `Done: ${new Date(a.created_at).toLocaleString()}`,
+    ].filter(Boolean)
+    const memo = `My Vigil symptom check\n${lines.map((l) => `• ${l}`).join('\n')}\n\nDoctor, could you look at this before we talk?`
 
     try {
       const res = await api.post(`/chat/conversations/${activeConv.id}/messages/`, { content: memo })
@@ -604,19 +607,19 @@ Doctor, please review this triage memo for our consultation.`
     <div className="h-full w-full overflow-hidden flex flex-col bg-slate-100/60 p-0 sm:p-2 lg:p-3 text-slate-900">
       
       {/* Master Chat Container: Fits viewport precisely */}
-      <div className="h-full w-full max-w-7xl mx-auto bg-white rounded-none sm:rounded-2xl border-0 sm:border border-slate-200/90 shadow-xl flex flex-col md:flex-row overflow-hidden relative">
+      <div className="h-full w-full max-w-7xl mx-auto bg-white rounded-none sm:rounded-lg border-0 sm:border border-slate-200/90 flex flex-col md:flex-row overflow-hidden relative">
         
         {/* ========================================================= */}
         {/* LEFT DIRECTORY: ALWAYS VISIBLE SIDEBAR                    */}
         {/* ========================================================= */}
         <div className={`w-full md:w-80 lg:w-96 shrink-0 flex flex-col h-full border-r border-slate-200 bg-slate-50/80 overflow-hidden ${activeConv ? 'hidden md:flex' : 'flex'}`}>
           
-          {/* User Profile Bar & Demo Switcher */}
+          {/* User profile bar */}
           <div className="shrink-0 p-3 sm:p-4 bg-white border-b border-slate-200">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="relative shrink-0">
-                  <div className="w-10 h-10 rounded-xl bg-linear-to-br from-indigo-600 to-indigo-700 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">
                     {user?.first_name?.[0] || 'U'}
                   </div>
                   <span className="w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full absolute -bottom-0.5 -right-0.5" />
@@ -722,7 +725,7 @@ Doctor, please review this triage memo for our consultation.`
                           }`}
                         >
                           <div className="relative shrink-0 mt-0.5">
-                            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-slate-100 to-slate-200 text-indigo-700 flex items-center justify-center font-bold text-sm border border-slate-200/80 shadow-2xs">
+                            <div className="w-10 h-10 rounded-xl bg-slate-100 text-indigo-700 flex items-center justify-center font-bold text-sm border border-slate-200/80 shadow-2xs">
                               {name.replace('Dr. ', '')[0] || 'D'}
                             </div>
                             <span className="w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full absolute -bottom-0.5 -right-0.5" />
@@ -834,7 +837,7 @@ Doctor, please review this triage memo for our consultation.`
           {/* Security Footer */}
           <div className="shrink-0 p-2.5 bg-white border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-center gap-1.5 font-medium">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Encrypted in transit</span>
+            <span>Only you, your doctor and Vigil staff can open your chats</span>
           </div>
         </div>
 
@@ -858,7 +861,7 @@ Doctor, please review this triage memo for our consultation.`
 
                   {/* Partner Avatar */}
                   <div className="relative shrink-0">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-linear-to-br from-indigo-600 to-indigo-800 text-white flex items-center justify-center font-bold text-sm sm:text-base shadow-xs ring-2 ring-indigo-50">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm sm:text-base shadow-xs ring-2 ring-indigo-50">
                       {partnerName.replace('Dr. ', '')[0] || 'D'}
                     </div>
                     <span className="w-3 h-3 bg-emerald-500 border-2 border-white rounded-full absolute -bottom-0.5 -right-0.5 shadow-xs" />
@@ -891,7 +894,7 @@ Doctor, please review this triage memo for our consultation.`
 
                     {/* Instant Doctor Switcher Dropdown Menu */}
                     {showDoctorSwitcherDropdown && (
-                      <div className="absolute top-11 left-0 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-50 animate-in fade-in space-y-1">
+                      <div className="absolute top-11 left-0 w-72 bg-white rounded-lg border border-slate-200 p-2 z-50 animate-in fade-in space-y-1">
                         <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2.5 py-1">
                           Select Consultation or Specialist:
                         </div>
@@ -993,24 +996,18 @@ Doctor, please review this triage memo for our consultation.`
               <div className="shrink-0 py-1.5 px-4 bg-slate-50/90 text-center border-b border-slate-100">
                 <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60 shadow-2xs">
                   <Lock className="w-3 h-3 text-emerald-600" />
-                  <span>Encrypted in transit • Direct Patient-Physician Consultation</span>
+                  <span>Only you, your doctor and Vigil staff can open this chat</span>
                 </div>
               </div>
 
               {/* MESSAGES FEED: SCROLLS FREELY INSIDE ITS CONTAINER */}
               <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5 space-y-3">
-                <div className="flex items-center justify-center my-1">
-                  <span className="px-3 py-0.5 bg-slate-200/70 text-slate-600 rounded-full text-[10px] font-semibold tracking-wide uppercase shadow-2xs">
-                    Today
-                  </span>
-                </div>
-
                 {messages.length === 0 ? (
-                  <div className="max-w-sm mx-auto my-12 bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-3 shadow-xs">
-                    <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 mx-auto flex items-center justify-center">
+                  <div className="max-w-sm mx-auto my-12 bg-white p-6 rounded-lg border border-slate-200 text-center space-y-3 shadow-xs">
+                    <div className="w-12 h-12 rounded-lg bg-indigo-50 text-indigo-600 mx-auto flex items-center justify-center">
                       <ShieldCheck className="w-6 h-6" />
                     </div>
-                    <div className="text-sm font-bold text-slate-900">Encrypted Consultation Initialized</div>
+                    <div className="text-sm font-bold text-slate-900">Start the conversation</div>
                     <p className="text-xs text-slate-500 leading-relaxed">
                       Send symptom questions, clinical photos, lab PDF reports, or video recordings to start your specialist consultation.
                     </p>
@@ -1032,15 +1029,15 @@ Doctor, please review this triage memo for our consultation.`
                         <div className="flex items-end gap-2 max-w-[88%] sm:max-w-[78%]">
                           {/* Doctor Avatar for incoming messages */}
                           {!isMe && (
-                            <div className="w-8 h-8 rounded-xl bg-linear-to-br from-indigo-500 to-indigo-700 text-white font-bold text-xs flex items-center justify-center shrink-0 mb-1 shadow-2xs">
+                            <div className="w-8 h-8 rounded-xl bg-indigo-500 text-white font-bold text-xs flex items-center justify-center shrink-0 mb-1 shadow-2xs">
                               {partnerName.replace('Dr. ', '')[0] || 'D'}
                             </div>
                           )}
 
                           {/* Message Bubble Body */}
-                          <div className={`p-3.5 rounded-2xl text-xs space-y-2.5 shadow-xs ${
+                          <div className={`p-3.5 rounded-lg text-xs space-y-2.5 shadow-xs ${
                             isMe 
-                              ? 'bg-linear-to-br from-indigo-600 to-indigo-700 text-white rounded-tr-xs' 
+                              ? 'bg-indigo-600 text-white rounded-tr-xs' 
                               : 'bg-white text-slate-900 rounded-tl-xs border border-slate-200/90'
                           }`}>
                             
@@ -1202,7 +1199,7 @@ Doctor, please review this triage memo for our consultation.`
               <div className="shrink-0 relative bg-white border-t border-slate-200 p-3 sm:p-4">
                 {/* Popover Attachment Menu */}
                 {showAttachMenu && (
-                  <div className="absolute bottom-18 left-4 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 space-y-1 w-64 z-20 animate-in fade-in slide-in-from-bottom-2">
+                  <div className="absolute bottom-18 left-4 bg-white rounded-lg border border-slate-200 p-2 space-y-1 w-64 z-20 animate-in fade-in slide-in-from-bottom-2">
                     <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-3 py-1.5">Attach Clinical Records</div>
                     <button
                       onClick={() => imageInputRef.current?.click()}
@@ -1309,7 +1306,7 @@ Doctor, please review this triage memo for our consultation.`
                   <button
                     type="submit"
                     disabled={(!inputMsg.trim() && !selectedFile) || uploading}
-                    className="w-10 h-10 bg-linear-to-br from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 disabled:opacity-40 text-white rounded-xl shadow-xs transition-all flex items-center justify-center shrink-0 hover:scale-[1.02] active:scale-95 hover:shadow-indigo-200"
+                    className="w-10 h-10 bg-indigo-600 disabled:opacity-40 text-white rounded-xl shadow-xs transition-all flex items-center justify-center shrink-0 hover:scale-[1.02] active:scale-95 hover:shadow-indigo-200"
                     title="Send Message"
                   >
                     {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
@@ -1320,14 +1317,14 @@ Doctor, please review this triage memo for our consultation.`
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center p-6 text-center overflow-y-auto">
               <div className="max-w-md w-full space-y-6">
-                <div className="w-16 h-16 rounded-3xl bg-linear-to-br from-indigo-50 to-indigo-100 text-indigo-600 flex items-center justify-center shadow-xs border border-indigo-100 mx-auto">
+                <div className="w-16 h-16 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shadow-xs border border-indigo-100 mx-auto">
                   <MessageSquare className="w-8 h-8" />
                 </div>
                 
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">Direct Doctor Telehealth Consultations</h3>
                   <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                    Select a specialist below or click &quot;Start Chat&quot; in the left directory to connect with a board-certified physician.
+                    Select a specialist below or click &quot;Start Chat&quot; in the left directory to message a doctor we have checked.
                   </p>
                 </div>
 
@@ -1347,7 +1344,7 @@ Doctor, please review this triage memo for our consultation.`
                         <div
                           key={doc.id}
                           onClick={() => handleSelectDoctor(doc.id)}
-                          className="p-3 bg-white hover:bg-indigo-50/70 rounded-2xl border border-slate-200/90 hover:border-indigo-300 flex items-center justify-between cursor-pointer transition-all shadow-2xs group"
+                          className="p-3 bg-white hover:bg-indigo-50/70 rounded-lg border border-slate-200/90 hover:border-indigo-300 flex items-center justify-between cursor-pointer transition-all shadow-2xs group"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -1399,7 +1396,7 @@ Doctor, please review this triage memo for our consultation.`
         {/* RIGHT SLIDE-OUT DRAWER: PHYSICIAN DETAILS & SHARED MEDIA  */}
         {/* ========================================================= */}
         {showDoctorDrawer && activeConv && (
-          <div className="absolute inset-y-0 right-0 z-40 w-80 sm:w-96 bg-white border-l border-slate-200 shadow-2xl flex flex-col animate-in slide-in-from-right duration-200">
+          <div className="absolute inset-y-0 right-0 z-40 w-80 sm:w-96 bg-white border-l border-slate-200 flex flex-col animate-in slide-in-from-right duration-200">
             <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-2">
                 <Stethoscope className="w-4 h-4 text-indigo-600" />
@@ -1414,8 +1411,8 @@ Doctor, please review this triage memo for our consultation.`
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-5">
-              <div className="text-center space-y-2 p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
-                <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-indigo-600 to-indigo-800 text-white flex items-center justify-center font-bold text-xl mx-auto shadow-sm">
+              <div className="text-center space-y-2 p-4 bg-slate-50 rounded-lg border border-slate-200/80">
+                <div className="w-16 h-16 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xl mx-auto shadow-sm">
                   {partnerName.replace('Dr. ', '')[0] || 'D'}
                 </div>
                 <div>
@@ -1508,7 +1505,7 @@ Doctor, please review this triage memo for our consultation.`
       {/* LIGHTBOX MODAL FOR IMAGES */}
       {lightboxMedia && (
         <div 
-          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-50 bg-slate-950/85-xs flex items-center justify-center p-4 animate-in fade-in"
           onClick={() => setLightboxMedia(null)}
         >
           <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
@@ -1523,7 +1520,7 @@ Doctor, please review this triage memo for our consultation.`
               <img 
                 src={lightboxMedia.url} 
                 alt={lightboxMedia.name || 'Clinical Scan Preview'} 
-                className="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/10"
+                className="max-h-[85vh] max-w-full rounded-lg object-contain border border-white/10"
               />
             )}
             <div className="mt-3 text-xs text-white/80 font-medium flex items-center gap-2">
@@ -1544,8 +1541,8 @@ Doctor, please review this triage memo for our consultation.`
 
       {/* NEW CHAT / SELECT SPECIALIST MODAL */}
       {showNewChatModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-200 animate-in fade-in">
+        <div className="fixed inset-0 z-50 bg-slate-900/60-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-lg max-w-lg w-full p-6 space-y-5 border border-slate-200 animate-in fade-in">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -1573,7 +1570,7 @@ Doctor, please review this triage memo for our consultation.`
                   <div
                     key={doc.id}
                     onClick={() => handleSelectDoctor(doc.id)}
-                    className="p-3.5 bg-slate-50 hover:bg-indigo-50/70 rounded-2xl border border-slate-200/80 hover:border-indigo-300 flex items-center justify-between cursor-pointer transition-all shadow-2xs"
+                    className="p-3.5 bg-slate-50 hover:bg-indigo-50/70 rounded-lg border border-slate-200/80 hover:border-indigo-300 flex items-center justify-between cursor-pointer transition-all shadow-2xs"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shadow-2xs">

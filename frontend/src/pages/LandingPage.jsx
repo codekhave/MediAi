@@ -25,7 +25,7 @@ const PROMISES = [
   ['Not a diagnosis', 'Vigil tells you how urgent your symptoms are. Only a doctor can tell you what is wrong.'],
   ['No doses, ever', 'Vigil never prints a medicine dose. A pharmacist or doctor gives the dose that’s right for you.'],
   ['One account', 'Sign in with your Bright ID, the one Bright Capital account, or with your email.'],
-  ['Your privacy', 'Your data is handled under Nigeria’s Data Protection Act 2023. We never sell it.'],
+  ['Your privacy', 'Your files open only through private links that expire. Chats are open only to you, your doctor and Vigil staff.'],
 ]
 
 export default function LandingPage() {

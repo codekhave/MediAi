@@ -16,6 +16,7 @@ import ChatPage from './pages/ChatPage'
 import EmergencyPage from './pages/EmergencyPage'
 import DoctorDashboard from './pages/DoctorDashboard'
 import AdminDashboard from './pages/AdminDashboard'
+import NotFoundPage from './pages/NotFoundPage'
 import CommunityFeedPage from './pages/CommunityFeedPage'
 import BrightIDReturnPage from './pages/BrightIDReturnPage'
 
@@ -60,6 +61,7 @@ function AppContent() {
           <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
             <Route path="/admin-dashboard" element={<AdminDashboard />} />
           </Route>
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
       {!isFullScreenApp && <Footer />}

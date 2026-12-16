@@ -63,6 +63,24 @@ class GuardRuleTests(TestCase):
         self.assertIn('112', out['when_to_visit_clinic'][0])
         self.assertEqual(out['severity_tier'], triage_guard.TIERS['EMERGENCY'])
 
+    def test_raised_result_drops_the_engines_milder_advice(self):
+        """Seen in the browser: 'chest pain' alone was raised to EMERGENCY but still advised sleep and box breathing."""
+        engine = HealthAssessmentService().perform_assessment(['Chest Pain'], '', {})
+        out, d = triage_guard.apply(engine, ['Chest Pain'], '', {})
+        self.assertTrue(d.raised)
+        advice = ' '.join(out['what_to_do_and_not_do']['safe_supportive_actions']).lower()
+        self.assertIn('112', advice)
+        for mild in ('sleep', 'breathing', 'walk'):
+            self.assertNotIn(mild, advice)
+        self.assertEqual(out['possible_conditions'], [])
+        self.assertTrue(all('chest pain' in r['description'] for r in out['clinical_reasoning']))
+
+    def test_not_raised_keeps_the_engines_advice(self):
+        engine = {'severity': 'EMERGENCY', 'summary': 'x', 'medication_recommendations': [],
+                  'what_to_do_and_not_do': {'safe_supportive_actions': ['engine advice'], 'strictly_avoid': []}}
+        out, _ = triage_guard.apply(engine, ['sore toe'], '', {})
+        self.assertEqual(out['what_to_do_and_not_do']['safe_supportive_actions'], ['engine advice'])
+
     def test_no_doses_ever(self):
         out, _ = assess(['back pain'], 'lower back ache after lifting')
         for m in out['medication_recommendations']:

@@ -160,6 +160,30 @@ TIERS = {"EMERGENCY": "Immediate Emergency Care (call 112 / A&E)",
          "SELF_CARE": "Self-Care & Home Monitoring"}
 
 
+# Advice shown when the Guard raised the level. DRAFT, like the rules: for a doctor to review.
+RAISED_ADVICE = {
+    "EMERGENCY": {
+        "do": ["Call 112 now, or have someone take you to the nearest hospital emergency department (A&E).",
+               "Stay with someone until help arrives.",
+               "Take any medicines you already use with you, to show the doctor."],
+        "dont": ["Don’t wait to see if it passes.",
+                 "Don’t drive yourself.",
+                 "Don’t take medicine that wasn’t prescribed for this."],
+        "when": ["Now: call 112 or go to the nearest hospital emergency department (A&E)."],
+        "specialist": "Hospital emergency department (A&E)",
+    },
+    "URGENT": {
+        "do": ["See a doctor within 24 hours: book one below, or visit a clinic.",
+               "If you have a fever, ask for a malaria test.",
+               "Drink water and rest while you wait."],
+        "dont": ["Don’t start antimalarials or antibiotics without a test and a prescription.",
+                 "Don’t wait if it gets worse: then call 112."],
+        "when": ["Within 24 hours.", "Straight away, or call 112, if it gets worse."],
+        "specialist": "General practitioner",
+    },
+}
+
+
 def facts_from(symptoms, notes, answers):
     text = f"{' '.join(symptoms or [])} {notes or ''} {' '.join(f'{k} {v}' for k, v in (answers or {}).items())}".lower()
     text = text.replace("’", "'")
@@ -200,8 +224,22 @@ def apply(result, symptoms, notes, answers):
         out["severity_tier"] = TIERS[decision.level]
         top = [f for f in decision.findings if f.level == decision.level]
         out["summary"] = top[0].reason if top else out.get("summary", "")
-        if decision.level == "EMERGENCY":
-            out["when_to_visit_clinic"] = ["Now: call 112 or go to the nearest hospital emergency department (A&E)."]
+        # The engine's advice was written for a milder level ("sleep well", "rule out fatigue"). Showing it under
+        # an emergency would contradict the answer, so it is replaced with advice made for the raised level.
+        advice = RAISED_ADVICE.get(decision.level)
+        if advice:
+            out["what_to_do_and_not_do"] = {"safe_supportive_actions": list(advice["do"]),
+                                            "strictly_avoid": list(advice["dont"])}
+            out["supportive_actions_while_waiting"] = {
+                "immediate_actions": list(advice["do"]), "what_to_avoid": list(advice["dont"]),
+                "emergency_red_flags": list(advice["when"]),
+                "specialist_recommendation": advice["specialist"]}
+            out["when_to_visit_clinic"] = list(advice["when"])
+            out["possible_conditions"] = []
+            out["conditions"] = []
+            out["clinical_reasoning"] = [{"title": f.rule, "description": f.reason} for f in decision.findings
+                                         if f.level == decision.level]
+            out["clinical_observations"] = [r["description"] for r in out["clinical_reasoning"][:3]]
     if "medication_recommendations" in decision.stripped:
         out["medication_recommendations"] = []
     elif "doses" in decision.stripped:

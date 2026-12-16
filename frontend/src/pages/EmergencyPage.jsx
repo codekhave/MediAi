@@ -1,239 +1,112 @@
 import React, { useState } from 'react'
 import api from '../services/api'
-import { 
-  ShieldAlert, CheckCircle2, PhoneCall, MapPin, 
-  Loader2, ArrowRight, ShieldCheck, Lock, Stethoscope, AlertCircle 
-} from 'lucide-react'
+import { PhoneCall, Loader2 } from 'lucide-react'
+import { Page, PageHead, Panel, inputClass } from '../components/House'
+
+// Emergency: 112 first, always. The message to a Vigil doctor is offered second and is never called a dispatch:
+// it reaches only a doctor who has said they're on emergency duty, and the page says plainly when nobody is.
+// First-aid steps are DRAFT, for the reviewing doctor to sign off with the triage rules.
+const WHILE_YOU_WAIT = [
+  ['Call 112', 'Say where you are, with a landmark, and what happened. Stay on the line: they can guide you.'],
+  ['Make it easy to find you', 'Unlock the door, turn on a light, and send someone to meet the ambulance.'],
+  ['Not breathing?', 'If you have been trained, start CPR. The 112 operator can talk you through it.'],
+  ['Heavy bleeding', 'Press firmly on the wound with a clean cloth, and keep pressing.'],
+  ['A seizure', 'Move hard objects away. Put nothing in their mouth. Afterwards, turn them on their side.'],
+  ['Don’t', 'Don’t give food or drink. Don’t give medicine that wasn’t prescribed. Don’t leave them alone.'],
+]
+
+const KINDS = [
+  { id: 'cardiac', title: 'Chest pain' },
+  { id: 'breathing', title: 'Trouble breathing' },
+  { id: 'trauma', title: 'Injury or bleeding' },
+  { id: 'general', title: 'Something else' },
+]
 
 export default function EmergencyPage() {
   const [emergencyType, setEmergencyType] = useState('cardiac')
   const [address, setAddress] = useState('')
   const [notes, setNotes] = useState('')
   const [loading, setLoading] = useState(false)
-  const [emergencyResult, setEmergencyResult] = useState(null)
+  const [sent, setSent] = useState(null)
   const [error, setError] = useState('')
 
-  const handleTriggerEmergency = async (e) => {
+  const send = async (e) => {
     e.preventDefault()
     setLoading(true)
     setError('')
-
     try {
-      const res = await api.post('/emergency/', {
-        emergency_type: emergencyType,
-        location_address: address || 'Current User Coordinates',
-        notes: notes
-      })
-      setEmergencyResult(res.data)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    } catch (err) {
-      setError('Failed to trigger emergency dispatch. Please call emergency services directly if urgent.')
+      const res = await api.post('/emergency/', { emergency_type: emergencyType, location_address: address, notes })
+      setSent(res.data)
+    } catch {
+      setError('Your message could not be sent. Please call 112 now.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 text-slate-900 flex flex-col justify-center">
-      
-      {/* Brand & Header Section */}
-      <div className="max-w-2xl mx-auto text-center space-y-3 mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center mx-auto transition-transform hover:scale-105">
-          <ShieldAlert className="w-6 h-6" />
-        </div>
-        
-        <div className="inline-flex items-center gap-1.5 bg-rose-100/80 text-rose-700 text-xs font-bold px-3.5 py-1 rounded-full border border-rose-200/60 shadow-xs">
-          <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-          <span>24/7 Rapid Emergency Dispatch Triage</span>
-        </div>
+    <Page>
+      <PageHead label="Emergency" title="In danger? Call 112 now." tone="seal"
+        lede="112 is Nigeria’s free emergency number, from any phone. Vigil is not an ambulance service.">
+        <a href="tel:112" className="bc-btn bc-btn-seal !text-[16px] !px-7 !py-4"><PhoneCall className="w-5 h-5" /> Call 112</a>
+      </PageHead>
 
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-          Emergency Duty Doctor Dispatch
-        </h1>
-        <p className="text-sm text-slate-500 max-w-lg mx-auto leading-relaxed">
-          Submit an urgent medical crisis alert to be routed immediately to an available duty physician.
-        </p>
-      </div>
-
-      {/* Floating Boxed Card Container */}
-      <div className="max-w-2xl w-full mx-auto">
-        <div className="bg-white py-8 px-6 sm:px-10 rounded-3xl border border-rose-100 relative overflow-hidden">
-          
-          {/* Top Accent Glow Bar */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-rose-600" />
-
-          {/* Immediate 112 Call Banner */}
-          <div className="mb-6 bg-rose-50/80 border border-rose-200 p-4 rounded-2xl flex items-center justify-between gap-3 text-rose-950">
-            <div className="flex items-center gap-2.5">
-              <PhoneCall className="w-4 h-4 text-rose-600 shrink-0" />
-              <div className="text-xs">
-                <span className="font-bold">Life-Threatening Emergency?</span> Call national emergency response immediately.
+      <div className="grid gap-10 lg:grid-cols-[1.1fr_.9fr] items-start">
+        <section className="space-y-4">
+          <h2 className="bc-serif text-[1.8rem]">While you wait</h2>
+          <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-5">
+            {WHILE_YOU_WAIT.map(([t, d]) => (
+              <div key={t} className="border-t border-[color:var(--line)] pt-3 space-y-1">
+                <dt className={`font-semibold text-[15px] ${t === 'Don’t' ? 'text-rose-600' : ''}`}>{t}</dt>
+                <dd className="text-[14.5px] text-slate-700 leading-relaxed">{d}</dd>
               </div>
-            </div>
-            <a 
-              href="tel:112" 
-              className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm shrink-0 transition-colors"
-            >
-              Call 112
-            </a>
-          </div>
+            ))}
+          </dl>
+        </section>
 
-          {/* Error Alert Box */}
-          {error && (
-            <div className="mb-6 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-4 rounded-2xl flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 mt-0.5" />
-              <div className="flex-1">{error}</div>
-            </div>
-          )}
-
-          {!emergencyResult ? (
-            <form onSubmit={handleTriggerEmergency} className="space-y-5">
-              {/* Emergency Crisis Category */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  Emergency Crisis Category
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {[
-                    { id: 'cardiac', title: 'Chest Pain / Cardiac Alert', desc: 'Pressure, arrhythmia, radiating pain' },
-                    { id: 'breathing', title: 'Respiratory Distress', desc: 'Severe shortness of breath, asthma attack' },
-                    { id: 'trauma', title: 'Severe Trauma / Bleeding', desc: 'Acute injury, fracture, profuse bleeding' },
-                    { id: 'general', title: 'General Urgent Crisis', desc: 'Sudden collapse, high fever, anaphylaxis' }
-                  ].map((t) => {
-                    const isSelected = emergencyType === t.id
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => setEmergencyType(t.id)}
-                        className={`p-3.5 rounded-2xl text-left border text-xs font-semibold transition-all cursor-pointer ${
-                          isSelected 
-                            ? 'bg-rose-50/90 border-rose-600 text-rose-950 shadow-sm ring-1 ring-rose-600/20' 
-                            : 'bg-slate-50/50 border-slate-200 text-slate-700 hover:border-rose-300 hover:bg-white'
-                        }`}
-                      >
-                        <div className="font-bold">{t.title}</div>
-                        <div className="text-[11px] text-slate-500 font-normal mt-0.5">{t.desc}</div>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-
-              {/* Current Location Address */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Patient Location or Landmark
-                </label>
-                <div className="relative">
-                  <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                  <input
-                    type="text"
-                    required
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder="Enter street address, building, or hospital room..."
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50/60 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-rose-600 focus:border-transparent outline-none transition-all"
-                  />
-                </div>
-              </div>
-
-              {/* Urgent Symptom Notes */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Clinical Presentation & Notes
-                </label>
-                <textarea
-                  rows={3}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Describe patient responsiveness, vital indicators, known allergies, or timing..."
-                  className="w-full p-3.5 bg-slate-50/60 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-rose-600 focus:border-transparent outline-none transition-all resize-none"
-                />
-              </div>
-
-              {/* Submit Dispatch Alert */}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-4 bg-rose-600 hover:opacity-90 text-white font-bold text-xs sm:text-sm rounded-2xl hover:shadow-rose-500/35 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>Transmitting Priority Dispatch Alert...</span>
-                  </>
-                ) : (
-                  <>
-                    <ShieldAlert className="w-5 h-5" />
-                    <span>DISPATCH EMERGENCY ALERT NOW</span>
-                  </>
-                )}
+        <Panel label="Also tell a Vigil doctor" title={sent ? 'Message sent' : 'Send a message'}>
+          {error && <p role="alert" className="text-[14px] text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2">{error}</p>}
+          {!sent ? (
+            <form onSubmit={send} className="space-y-4">
+              <p className="text-[13.5px] text-slate-600">
+                This goes to a Vigil doctor who is on emergency duty, if one is. It does not send an ambulance.
+              </p>
+              <fieldset className="grid grid-cols-2 gap-2">
+                <legend className="text-[13px] font-semibold mb-2">What is happening?</legend>
+                {KINDS.map((k) => (
+                  <button key={k.id} type="button" aria-pressed={emergencyType === k.id} onClick={() => setEmergencyType(k.id)}
+                    className={`px-3 py-2.5 rounded-md border text-[14px] text-left cursor-pointer ${emergencyType === k.id ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-300 hover:border-slate-900'}`}>
+                    {k.title}
+                  </button>
+                ))}
+              </fieldset>
+              <label className="block space-y-1">
+                <span className="text-[13px] font-semibold">Where are you?</span>
+                <input type="text" required value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, area and a landmark" className={inputClass} />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[13px] font-semibold">Anything the doctor should know? <span className="font-normal text-slate-500">(optional)</span></span>
+                <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Awake or not, allergies, medicines, when it started" className={`${inputClass} resize-none`} />
+              </label>
+              <button type="submit" disabled={loading} className="bc-btn bc-btn-ink w-full justify-center disabled:opacity-50">
+                {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</> : 'Send to a Vigil doctor'}
               </button>
             </form>
+          ) : sent.assigned_doctor ? (
+            <div className="space-y-3 text-[14.5px]">
+              <p>Dr. {sent.assigned_doctor_name}, on emergency duty, has been sent your message and will see it on their Vigil dashboard.</p>
+              <p className="font-semibold text-rose-600">If you have not already, call 112 now. Don’t wait for a reply.</p>
+              <a href="tel:112" className="bc-btn bc-btn-seal"><PhoneCall className="w-4 h-4" /> Call 112</a>
+            </div>
           ) : (
-            <div className="space-y-6 text-center">
-              <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-9 h-9" />
-              </div>
-              
-              <div>
-                <h2 className="text-xl font-extrabold text-slate-900">Emergency Dispatch Confirmed</h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  Your crisis alert has been routed to the priority duty physician queue.
-                </p>
-              </div>
-              
-              <div className="bg-slate-50/80 p-5 rounded-2xl border border-slate-100 text-left text-xs space-y-2.5">
-                <div className="flex justify-between items-center py-1 border-b border-slate-200/60">
-                  <span className="font-bold text-slate-500">Dispatch Status:</span>
-                  <span className="font-bold text-emerald-700 uppercase bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                    {emergencyResult.status || 'Dispatched'}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center py-1 border-b border-slate-200/60">
-                  <span className="font-bold text-slate-500">Assigned Duty Specialist:</span>
-                  <span className="font-bold text-purple-700">Dr. {emergencyResult.assigned_doctor_name || 'Emergency On-Call'}</span>
-                </div>
-                <div className="flex justify-between items-center py-1">
-                  <span className="font-bold text-slate-500">Dispatch Target:</span>
-                  <span className="text-slate-800 font-medium">{emergencyResult.location_address}</span>
-                </div>
-              </div>
-
-              <p className="text-xs text-slate-500 leading-relaxed">
-                The assigned duty physician has received your clinical alert with high priority and will initiate triage contact shortly.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => { setEmergencyResult(null); setAddress(''); setNotes(''); }}
-                className="w-full py-3.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-2xl text-xs font-bold text-slate-700 transition-colors cursor-pointer"
-              >
-                Return to Emergency Dispatch
-              </button>
+            <div className="space-y-3 text-[14.5px]">
+              <p>No Vigil doctor is on emergency duty right now. Your message is saved, but <b>nobody has been alerted</b>.</p>
+              <p className="font-semibold text-rose-600">Call 112 now, or go to the nearest hospital emergency department.</p>
+              <a href="tel:112" className="bc-btn bc-btn-seal"><PhoneCall className="w-4 h-4" /> Call 112</a>
             </div>
           )}
-
-          {/* Trust Badges Footer */}
-          <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
-            <div className="flex items-center gap-1.5 font-medium">
-              <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              <span>NDPA 2023 Privacy</span>
-            </div>
-            <div className="flex items-center gap-1.5 font-medium">
-              <Lock className="w-4 h-4 text-purple-500" />
-              <span>256-Bit SSL Encrypted</span>
-            </div>
-            <div className="flex items-center gap-1.5 font-medium">
-              <Stethoscope className="w-4 h-4 text-indigo-500" />
-              <span>On-Call Licensed Doctors</span>
-            </div>
-          </div>
-
-        </div>
+        </Panel>
       </div>
-
-    </div>
+    </Page>
   )
 }

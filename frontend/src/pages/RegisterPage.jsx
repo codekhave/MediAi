@@ -265,7 +265,7 @@ export default function RegisterPage() {
 
           {/* Error Banner */}
           {error && (
-            <div className="mb-5 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-3.5 rounded-2xl flex items-start gap-2.5">
+            <div className="mb-5 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-3.5 rounded-lg flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 mt-0.5" />
               <div className="flex-1">{error}</div>
             </div>
@@ -282,7 +282,7 @@ export default function RegisterPage() {
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                   Select Account Role
                 </label>
-                <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl">
+                <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-lg">
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, role: 'patient' })}
@@ -377,11 +377,11 @@ export default function RegisterPage() {
 
               {/* Doctor-specific fields */}
               {formData.role === 'doctor' && (
-                <div className="space-y-3 p-3.5 bg-purple-50/50 rounded-2xl border border-purple-100">
+                <div className="space-y-3 p-3.5 bg-purple-50/50 rounded-lg border border-purple-100">
                   <div>
                     <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-1 flex items-center gap-1.5">
                       <Building2 className="w-3.5 h-3.5 text-purple-600" />
-                      Primary Clinical Specialty
+                      Your speciality
                     </label>
                     <select
                       name="specialization_id"
@@ -457,43 +457,30 @@ export default function RegisterPage() {
                 )}
               </div>
 
-              {/* Terms and Clinical Disclaimers */}
-              <div className="text-[11px] text-slate-500 leading-relaxed pt-1">
-                By registering, you agree to Vigil's{' '}
-                <span className="text-purple-700 font-semibold cursor-pointer hover:underline">Terms of Clinical Telehealth</span> and{' '}
-                <span className="text-purple-700 font-semibold cursor-pointer hover:underline">Privacy Policy (NDPA 2023)</span>.
-              </div>
+              {/* Owner + lawyer to write the terms and privacy notice before Vigil opens to the public: never claim agreement to documents that don't exist */}
+              <p className="text-[12.5px] text-slate-500 leading-relaxed pt-1">
+                Vigil is in private testing. Written terms and a privacy notice will be ready before it opens to the public.
+              </p>
 
               {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 bg-slate-900 hover:bg-purple-600 text-white font-bold rounded-2xl transition-all hover:shadow-purple-500/35 disabled:opacity-50 text-sm flex items-center justify-center gap-2 mt-2 cursor-pointer"
+                className="w-full py-3 px-4 bg-slate-900 hover:bg-purple-600 text-white font-bold rounded-lg transition-all hover:shadow-purple-500/35 disabled:opacity-50 text-sm flex items-center justify-center gap-2 mt-2 cursor-pointer"
               >
                 {loading ? (
                   <div className="flex items-center gap-2">
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Creating Clinical Account...</span>
+                    <span>Creating your account…</span>
                   </div>
                 ) : (
                   <>
-                    <span>Proceed to Email Verification</span>
+                    <span>Create account</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
 
-              {/* Clinical Trust Badges */}
-              <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-center gap-4 text-[11px] font-semibold text-slate-500">
-                <span className="flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  NDPA 2023 Privacy
-                </span>
-                <span className="flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-purple-600" />
-                  Verified Specialists
-                </span>
-              </div>
             </form>
           )}
           {step === 1 && <BrightIDButton label="Sign up with Bright ID (patients)" />}
@@ -506,17 +493,17 @@ export default function RegisterPage() {
               
               {/* Icon & Status */}
               <div className="flex flex-col items-center">
-                <div className="w-16 h-16 rounded-3xl bg-purple-100 text-purple-600 flex items-center justify-center shadow-inner relative mb-3">
+                <div className="w-16 h-16 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center shadow-inner relative mb-3">
                   <Mail className="w-8 h-8" />
                   <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white text-[10px] font-bold">
                     ✓
                   </span>
                 </div>
                 <h3 className="text-xl font-black text-slate-900">
-                  Verify Your Clinical Email
+                  Check your email
                 </h3>
                 <p className="text-xs text-slate-600 mt-1 max-w-sm">
-                  We've dispatched a 6-digit clinical security code to:
+                  We emailed a 6-digit code to:
                   <br />
                   <strong className="text-slate-900 text-sm font-bold">{formData.email}</strong>
                 </p>
@@ -546,7 +533,7 @@ export default function RegisterPage() {
                       onChange={(e) => handleOtpChange(idx, e.target.value)}
                       onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                       autoFocus={idx === 0}
-                      className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-black font-mono text-purple-900 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-600/10 focus:outline-none transition-all shadow-sm"
+                      className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-black font-mono text-purple-900 bg-slate-50 border-2 border-slate-200 rounded-lg focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-600/10 focus:outline-none transition-all shadow-sm"
                     />
                   ))}
                 </div>
@@ -579,7 +566,7 @@ export default function RegisterPage() {
                 type="button"
                 onClick={handleVerifyOtp}
                 disabled={otpLoading || otpSuccess || otp.join('').length !== 6}
-                className="w-full py-3.5 px-4 bg-emerald-600 hover:opacity-90 text-white font-bold rounded-2xl transition-all hover:shadow-emerald-600/35 disabled:opacity-50 text-sm flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 px-4 bg-emerald-600 hover:opacity-90 text-white font-bold rounded-lg transition-all hover:shadow-emerald-600/35 disabled:opacity-50 text-sm flex items-center justify-center gap-2 cursor-pointer"
               >
                 {otpSuccess ? (
                   <div className="flex items-center gap-2">
@@ -594,7 +581,7 @@ export default function RegisterPage() {
                 ) : (
                   <>
                     <KeyRound className="w-4 h-4" />
-                    <span>Confirm & Activate Clinical Account</span>
+                    <span>Confirm my email</span>
                   </>
                 )}
               </button>

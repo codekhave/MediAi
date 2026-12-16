@@ -87,7 +87,8 @@ class DoctorProfileSerializer(serializers.ModelSerializer):
             'hospital_affiliation', 'is_verified', 'is_approved', 'rating',
             'total_reviews', 'is_available_for_emergency', 'documents', 'availabilities'
         ]
-        read_only_fields = ['id', 'is_verified', 'is_approved', 'rating', 'total_reviews']
+        # licence_number is checked by staff at approval; a doctor must not be able to swap it afterwards
+        read_only_fields = ['id', 'is_verified', 'is_approved', 'rating', 'total_reviews', 'licence_number']
 
 
 class RegisterSerializer(serializers.ModelSerializer):

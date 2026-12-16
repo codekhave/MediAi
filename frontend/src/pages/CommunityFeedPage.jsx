@@ -195,7 +195,7 @@ export default function CommunityFeedPage() {
     { id: 'heart', label: 'Cardiovascular Health', icon: Heart },
     { id: 'sleep', label: 'Sleep & Recovery', icon: Clock },
     { id: 'mental_health', label: 'Mental Wellness & Mind', icon: Heart },
-    { id: 'videos', label: 'Video Demonstrations', icon: Video },
+    { id: 'videos', label: 'Videos', icon: Video },
   ]
 
   useEffect(() => {
@@ -452,7 +452,7 @@ export default function CommunityFeedPage() {
 
                 <button
                   onClick={() => setShowPublishModal(true)}
-                  className="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center gap-2 transition-all"
+                  className="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl flex items-center gap-2 transition-all"
                 >
                   <Plus className="w-4 h-4" />
                   Publish Guide or Video
@@ -512,7 +512,7 @@ export default function CommunityFeedPage() {
             <p className="text-xs text-slate-400 font-medium">Curating verified specialist guides...</p>
           </div>
         ) : articles.length === 0 ? (
-          <div className="bg-white p-12 rounded-3xl border border-slate-200/80 text-center space-y-3 max-w-md mx-auto my-12">
+          <div className="bg-white p-12 rounded-lg border border-slate-200/80 text-center space-y-3 max-w-md mx-auto my-12">
             <BookOpen className="w-10 h-10 text-slate-300 mx-auto" />
             <h3 className="text-base font-bold text-slate-800">No Guides Found</h3>
             <p className="text-xs text-slate-500">There are no guides in this topic yet. Check back soon.</p>
@@ -523,19 +523,17 @@ export default function CommunityFeedPage() {
               <div 
                 key={art.id}
                 onClick={() => handleArticleClick(art)}
-                className="bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col overflow-hidden group"
+                className="bg-white rounded-lg border border-slate-200/80 shadow-sm hover: hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col overflow-hidden group"
               >
                 {/* Cover Image or Video Preview */}
                 <div className="h-48 w-full bg-slate-100 overflow-hidden relative">
-                  <img 
-                    src={art.cover_image || 'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=800'} 
-                    alt={art.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                  {art.cover_image
+                    ? <img src={art.cover_image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    : <div className="w-full h-full bg-slate-100 flex items-end p-4"><span className="font-serif text-[2.4rem] leading-none text-slate-400" aria-hidden="true">{(art.title || 'V')[0]}</span></div>}
                   
                   {/* Category Pill */}
                   <div className="absolute top-3 left-3">
-                    <span className="bg-white/95 backdrop-blur-md text-slate-800 text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
+                    <span className="bg-white/95 text-slate-800 text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
                       {art.category.replace('_', ' ')}
                     </span>
                   </div>
@@ -543,7 +541,7 @@ export default function CommunityFeedPage() {
                   {/* Video Play Badge */}
                   {art.video_url && (
                     <div className="absolute inset-0 flex items-center justify-center bg-slate-900/30 group-hover:bg-slate-900/20 transition-colors">
-                      <div className="w-12 h-12 rounded-full bg-purple-600 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                      <div className="w-12 h-12 rounded-full bg-purple-600 text-white flex items-center justify-center group-hover:scale-110 transition-transform">
                         <PlayCircle className="w-7 h-7" />
                       </div>
                     </div>
@@ -551,7 +549,7 @@ export default function CommunityFeedPage() {
 
                   {/* Read / Watch Time */}
                   <div className="absolute bottom-3 right-3">
-                    <span className="bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="bg-slate-900/80 text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1">
                       {art.video_url ? <Video className="w-3 h-3 text-emerald-400" /> : <Clock className="w-3 h-3 text-purple-300" />}
                       {art.read_time}
                     </span>
@@ -577,11 +575,9 @@ export default function CommunityFeedPage() {
                         className="flex items-center gap-2.5 group/author hover:opacity-80 transition-opacity"
                         title="Click to view specialist profile"
                       >
-                        <img 
-                          src={art.author_avatar || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100'} 
-                          alt={art.author_name}
-                          className="w-8 h-8 rounded-full object-cover border border-purple-200 shrink-0"
-                        />
+                        {art.author_avatar
+                          ? <img src={art.author_avatar} alt="" className="w-8 h-8 rounded-full object-cover border border-purple-200 shrink-0" />
+                          : <span className="w-8 h-8 rounded-full object-cover border border-purple-200 shrink-0 bg-slate-100 inline-flex items-center justify-center font-serif font-semibold text-slate-700" aria-hidden="true">{(art.author_name || 'V').replace(/^Dr\.?\s*/, '')[0]}</span>}
                         <div>
                           <div className="text-xs font-bold text-slate-900 flex items-center gap-1">
                             <span>{art.author_name}</span>
@@ -628,7 +624,7 @@ export default function CommunityFeedPage() {
 
         {/* Discreet footer notice for accreditation */}
         <div className="mt-16 text-center text-xs text-slate-400">
-          Vigil articles and protocols are authored by certified physicians and licensed practitioners.{' '}
+          Vigil articles are written by doctors whose MDCN registration we have checked.{' '}
           <Link to="/doctors" className="text-purple-600 font-bold hover:underline">
             Explore our verified specialist directory →
           </Link>
@@ -638,16 +634,14 @@ export default function CommunityFeedPage() {
 
       {/* SPECIALIST / AUTHOR PROFILE MODAL */}
       {selectedAuthorModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-purple-100 animate-in fade-in">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-lg max-w-xl w-full p-6 sm:p-8 space-y-6 border border-purple-100 animate-in fade-in">
             
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-4">
-                <img 
-                  src={selectedAuthorModal.avatar || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=160'} 
-                  alt={selectedAuthorModal.name}
-                  className="w-16 h-16 rounded-full object-cover border-2 border-purple-200 shadow-sm"
-                />
+                {selectedAuthorModal.avatar
+                          ? <img src={selectedAuthorModal.avatar} alt="" className="w-16 h-16 rounded-full object-cover border-2 border-purple-200 shadow-sm" />
+                          : <span className="w-16 h-16 rounded-full object-cover border-2 border-purple-200 shadow-sm bg-slate-100 inline-flex items-center justify-center font-serif font-semibold text-slate-700" aria-hidden="true">{(selectedAuthorModal.name || 'V').replace(/^Dr\.?\s*/, '')[0]}</span>}
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h2 className="text-lg font-black text-slate-900">{selectedAuthorModal.name}</h2>
@@ -667,7 +661,7 @@ export default function CommunityFeedPage() {
             </div>
 
             {/* Specialist Clinical Bio */}
-            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-1 text-xs">
+            <div className="bg-slate-50 p-4 rounded-lg border border-slate-200/80 space-y-1 text-xs">
               <span className="font-bold text-slate-700">Clinical Focus & Background:</span>
               <p className="text-slate-600 leading-relaxed">
                 {selectedAuthorModal.bio || "Dedicated healthcare clinician focused on evidence-based lifestyle medicine, disease prevention, and patient care."}
@@ -720,7 +714,7 @@ export default function CommunityFeedPage() {
                     navigate('/doctors')
                   }
                 }}
-                className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center gap-1.5"
+                className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl flex items-center gap-1.5"
               >
                 <Calendar className="w-3.5 h-3.5" />
                 Book Telehealth Consultation
@@ -733,8 +727,8 @@ export default function CommunityFeedPage() {
 
       {/* ARTICLE / VIDEO READER MODAL */}
       {activeArticleModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-purple-100 animate-in fade-in">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-purple-100 animate-in fade-in">
             
             {/* Header / Media */}
             <div className="relative">
@@ -764,12 +758,10 @@ export default function CommunityFeedPage() {
                 </div>
               ) : (
                 <div className="h-64 sm:h-80 w-full overflow-hidden rounded-t-3xl relative">
-                  <img 
-                    src={activeArticleModal.cover_image || 'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=1000'} 
-                    alt={activeArticleModal.title}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+                  {activeArticleModal.cover_image
+                    ? <img src={activeArticleModal.cover_image} alt="" className="w-full h-full object-cover" />
+                    : <div className="w-full h-full bg-slate-800" />}
+                  <div className="absolute inset-0 bg-slate-950/40" />
                   
                   <div className="absolute bottom-4 left-6 right-6">
                     <span className="bg-purple-600 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">
@@ -784,7 +776,7 @@ export default function CommunityFeedPage() {
 
               <button 
                 onClick={() => setActiveArticleModal(null)}
-                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 backdrop-blur-md text-white hover:bg-black/80 flex items-center justify-center transition-colors"
+                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 text-white hover:bg-black/80 flex items-center justify-center transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -794,16 +786,14 @@ export default function CommunityFeedPage() {
             <div className="p-6 sm:p-8 space-y-6">
               
               {/* Author & Booking Bar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-slate-50 rounded-lg border border-slate-200/80">
                 <div 
                   onClick={(e) => handleAuthorClick(activeArticleModal, e)}
                   className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity"
                 >
-                  <img 
-                    src={activeArticleModal.author_avatar || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=120'} 
-                    alt={activeArticleModal.author_name}
-                    className="w-11 h-11 rounded-full object-cover border border-purple-200"
-                  />
+                  {activeArticleModal.author_avatar
+                          ? <img src={activeArticleModal.author_avatar} alt="" className="w-11 h-11 rounded-full object-cover border border-purple-200" />
+                          : <span className="w-11 h-11 rounded-full object-cover border border-purple-200 bg-slate-100 inline-flex items-center justify-center font-serif font-semibold text-slate-700" aria-hidden="true">{(activeArticleModal.author_name || 'V').replace(/^Dr\.?\s*/, '')[0]}</span>}
                   <div>
                     <div className="text-xs font-bold text-slate-900 flex items-center gap-1">
                       <span>{activeArticleModal.author_name}</span>
@@ -839,7 +829,7 @@ export default function CommunityFeedPage() {
               </div>
 
               {/* Clinical Educational Disclaimer */}
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-500 space-y-1">
+              <div className="p-4 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-500 space-y-1">
                 <div className="font-bold text-slate-700 flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-purple-600" />
                   Evidence-Based Clinical Guidance Disclaimer
@@ -879,8 +869,8 @@ export default function CommunityFeedPage() {
 
       {/* PRIVATE CREATOR MONETIZATION STUDIO MODAL */}
       {showCreatorStudio && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-purple-100 animate-in fade-in">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-lg max-w-2xl w-full p-6 sm:p-8 space-y-6 border border-purple-100 animate-in fade-in">
             
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div className="space-y-1">
@@ -911,29 +901,29 @@ export default function CommunityFeedPage() {
 
                 {/* Private Earnings Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center">
+                  <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 text-center">
                     <div className="text-2xl font-extrabold text-slate-900">{creatorData.metrics.total_views}</div>
                     <div className="text-[10px] font-bold text-slate-500 uppercase">Article Reads</div>
                   </div>
 
-                  <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center">
+                  <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 text-center">
                     <div className="text-2xl font-extrabold text-rose-600">{creatorData.metrics.total_likes}</div>
                     <div className="text-[10px] font-bold text-slate-500 uppercase">Helpful Likes</div>
                   </div>
 
-                  <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 text-center">
+                  <div className="bg-emerald-50 p-4 rounded-lg border border-emerald-200 text-center">
                     <div className="text-2xl font-extrabold text-emerald-700">{naira(creatorData.metrics.total_earned)}</div>
                     <div className="text-[10px] font-bold text-emerald-800 uppercase">Total Earned</div>
                   </div>
 
-                  <div className="bg-purple-50 p-4 rounded-2xl border border-purple-200 text-center">
+                  <div className="bg-purple-50 p-4 rounded-lg border border-purple-200 text-center">
                     <div className="text-2xl font-extrabold text-purple-700">{naira(creatorData.metrics.pending_payout)}</div>
                     <div className="text-[10px] font-bold text-purple-800 uppercase">Pending Balance</div>
                   </div>
                 </div>
 
                 {/* Eligibility & Withdrawal Action */}
-                <div className="p-4 rounded-2xl border border-slate-200 flex items-center justify-between text-xs bg-slate-50">
+                <div className="p-4 rounded-lg border border-slate-200 flex items-center justify-between text-xs bg-slate-50">
                   <div>
                     <div className="font-extrabold text-slate-900 flex items-center gap-1.5">
                       Monetization Status:
@@ -971,7 +961,7 @@ export default function CommunityFeedPage() {
                       type="text"
                       value={docUploadForm.professional_title}
                       onChange={(e) => setDocUploadForm({ ...docUploadForm, professional_title: e.target.value })}
-                      placeholder="e.g. Board-Certified Cardiologist, Licensed Clinical Psychologist, Clinical Dietitian"
+                      placeholder="e.g. Cardiologist, Clinical psychologist, Dietitian"
                       className="w-full p-2.5 bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
                     />
                   </div>
@@ -1006,8 +996,8 @@ export default function CommunityFeedPage() {
 
       {/* PUBLISHING MODAL (GATED TO VERIFIED SPECIALISTS) */}
       {showPublishModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-purple-100 animate-in fade-in">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-lg max-w-2xl w-full p-6 sm:p-8 space-y-6 border border-purple-100 animate-in fade-in">
             
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div className="space-y-1">
@@ -1057,7 +1047,7 @@ export default function CommunityFeedPage() {
                     <option value="heart">Cardiovascular Health</option>
                     <option value="sleep">Sleep & Recovery</option>
                     <option value="mental_health">Mental Wellness & Mind</option>
-                    <option value="videos">Video Demonstration</option>
+                    <option value="videos">Video</option>
                     <option value="general">General Health Tips</option>
                   </select>
                 </div>
@@ -1086,11 +1076,11 @@ export default function CommunityFeedPage() {
               </div>
 
               {/* Enhanced Video Upload & Embed Section */}
-              <div className="p-4 bg-purple-50/60 rounded-2xl border border-purple-100 space-y-3">
+              <div className="p-4 bg-purple-50/60 rounded-lg border border-purple-100 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <label className="font-bold text-slate-800 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                     <Video className="w-4 h-4 text-purple-600" />
-                    Doctor Video Demonstration / Tutorial
+                    Doctor Video / Tutorial
                   </label>
                   <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 text-[10px] font-bold">
                     <button
@@ -1187,7 +1177,7 @@ export default function CommunityFeedPage() {
                 <button
                   type="submit"
                   disabled={publishing}
-                  className="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-md flex items-center gap-2"
+                  className="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl flex items-center gap-2"
                 >
                   {publishing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   Publish Specialist Guide

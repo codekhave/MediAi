@@ -44,7 +44,7 @@ export default function Footer() {
       <div className="bc-wrap pb-8">
         <hr className="bc-rule" />
         <div className="flex flex-col sm:flex-row justify-between gap-2 pt-5 text-[12.5px] text-slate-500">
-          <span>© {year} Bright Capital. Privacy under Nigeria’s Data Protection Act 2023.</span>
+          <span>© {year} Bright Capital. Vigil is in private testing.</span>
           <span className="bc-label !text-[10px]">Care, watched over</span>
         </div>
       </div>
